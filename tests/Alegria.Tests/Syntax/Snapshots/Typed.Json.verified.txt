@@ -1,0 +1,45 @@
+=== empty-array
+DocumentSyntax [0..2)
+  ~ ArraySyntax [0..2)
+    .Items = list(0) separators: none
+=== nested
+DocumentSyntax [0..154)
+  ~ ObjectSyntax [0..153)
+    .Members = list(5) separators: Comma "," Comma "," Comma "," Comma ","
+      [0] MemberSyntax [1..21)
+        .Key = String ""name""
+        .Value = String ""Alegria""
+      [1] MemberSyntax [22..39)
+        .Key = String ""version""
+        .Value = Number "1.0"
+      [2] MemberSyntax [40..74)
+        .Key = String ""tags""
+        .Value = ArraySyntax [50..74)
+          .Items = list(2) separators: Comma ","
+            [0] String ""parser""
+            [1] String ""generator""
+      [3] MemberSyntax [75..136)
+        .Key = String ""nested""
+        .Value = ObjectSyntax [87..136)
+          .Members = list(2) separators: Comma ","
+            [0] MemberSyntax [89..125)
+              .Key = String ""a""
+              .Value = ArraySyntax [94..125)
+                .Items = list(5) separators: Comma "," Comma "," Comma "," Comma ","
+                  [0] Number "1"
+                  [1] Number "-2.5e3"
+                  [2] True "true"
+                  [3] False "false"
+                  [4] Null "null"
+            [1] MemberSyntax [126..134)
+              .Key = String ""b""
+              .Value = ObjectSyntax [131..134)
+                .Members = list(0) separators: none
+      [4] MemberSyntax [137..151)
+        .Key = String ""empty""
+        .Value = ArraySyntax [148..151)
+          .Items = list(0) separators: none
+=== scalar
+DocumentSyntax [0..2)
+=== strings
+DocumentSyntax [0..22)

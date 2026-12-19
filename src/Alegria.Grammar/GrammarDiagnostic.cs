@@ -58,4 +58,7 @@ public static class GrammarDiagnosticIds
 
     /// <summary>Direct left recursion that cannot be rewritten (added in M3).</summary>
     public const string DirectLeftRecursion = "AL0308";
+
+    /// <summary>A label that cannot be a property of the typed wrapper (added in M8).</summary>
+    public const string LabelName = "AL0309";
 }

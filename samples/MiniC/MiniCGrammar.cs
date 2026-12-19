@@ -81,7 +81,7 @@ public partial class MiniCParser : Grammar<MiniCToken>
 
     static Rule FnDecl => Token(Fn) + Token(Ident, "Name") + Token(LParen) + ParamList.As("Params") + Token(RParen)
                         + Optional(Token(Arrow) + Type.As("Result")) + Block.As("Body");
-    static Rule ParamList => SeparatedBy(Param, Token(Comma));
+    static Rule ParamList => SeparatedBy(Param, Token(Comma)).As("Items");
     static Rule Param => Token(Ident, "Name") + Token(Colon) + Type.As("Type");
     static Rule Type => Hidden(Token(IntType) | Token(BoolType) | Token(StringType) | Token(Ident)).Label("type");
 
@@ -102,7 +102,7 @@ public partial class MiniCParser : Grammar<MiniCToken>
 
     static Rule Expr => Pratt(
         primary: Token(Number) | Token(True) | Token(False) | StringLit | Access
-               | Node("ParenExpr", Token(LParen) + Expr + Token(RParen)),
+               | Node("ParenExpr", Token(LParen) + Expr.As("Value") + Token(RParen)),
         Prefix(Minus, power: 70),
         Prefix(Bang, power: 70),
         InfixLeft(power: 60, Star, Slash, Percent),
@@ -117,7 +117,7 @@ public partial class MiniCParser : Grammar<MiniCToken>
     static Rule Access => Access + Token(Dot) + Token(Ident, "Member")
                          | Access + Token(LParen) + ArgList.As("Args") + Token(RParen)
                          | Token(Ident, "Name");
-    static Rule ArgList => Optional(SeparatedBy(Expr, Token(Comma)));
+    static Rule ArgList => Optional(SeparatedBy(Expr, Token(Comma)).As("Items"));
 
     static Rule StringLit => Token(Quote) + Many(Token(StrText) | Token(StrEscape) | Interpolation).As("Parts") + Token(QuoteEnd);
     static Rule Interpolation => Token(InterpStart) + Expr.As("Value") + Token(RBrace);

@@ -51,6 +51,7 @@ internal static class Descriptors
         ["AL0306"] = "Pratt operator conflict",
         ["AL0307"] = "Label used with different types",
         ["AL0308"] = "Direct left recursion that cannot be rewritten",
+        ["AL0309"] = "Label cannot be a typed-wrapper property",
     };
 
     private static readonly Dictionary<(string, GrammarSeverity), DiagnosticDescriptor> Cache = new();

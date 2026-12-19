@@ -41,7 +41,7 @@ This document specifies a .NET framework that turns a grammar written in an inte
 
 Packaging: one NuGet package `Alegria` containing the runtime as a lib and the generator under `analyzers/dotnet/cs`. `Alegria.Grammar` and `Alegria.External` are compiled into the generator assembly (Roslyn loads no transitive dependencies for analyzers).
 
-The generator emits files with readable names (`CalcParser.Parser.g.cs`, `CalcLexer.Lexer.g.cs`), and samples set `EmitCompilerGeneratedFiles=true` so generated code is reviewable.
+The generator emits files with readable names (`CalcParser.Parser.g.cs`, `CalcParser.Syntax.g.cs`, `CalcLexer.Lexer.g.cs`), and samples set `EmitCompilerGeneratedFiles=true` so generated code is reviewable.
 
 ## 3. Architecture overview
 
@@ -401,22 +401,29 @@ The framework produces exactly one tree shape: the lossless green/red tree built
 
 **Tree builder**: walks the event buffer once, resolving forward parents from `Precede`, attaching trivia to tokens, and producing green nodes. It is shared by generated parsers and the interpreter.
 
-**Typed wrappers (generated)**: one `sealed class XSyntax` per node kind, a thin struct-like view over a red `SyntaxNode`. Properties come from `.As("Name")` labels:
+**Typed wrappers (generated, M8)**: one `sealed partial class XSyntax` per node kind (`LetStmtSyntax`, `BinaryExprSyntax`, ...), a thin view over a red `SyntaxNode`, emitted into `<Parser>.Syntax.g.cs` in the parser's namespace. Properties come from `.As("Name")` labels:
 
 | Labelled element | Property type |
 | --- | --- |
-| Token | `SyntaxToken` (Missing flag set if absent) |
+| Token, or a choice of tokens | `SyntaxToken` (a zero-width Missing token if absent); `SyntaxToken?` when optional, in a choice, or used more than once |
 | Rule or `Node(...)` | `XSyntax?` |
-| Inside `Many`/`OneOrMore`/`SeparatedBy` | `SyntaxList<XSyntax>` / `SeparatedSyntaxList<XSyntax>` |
-| Choice of rules | Common abstract base generated per choice (`StatementSyntax` for `LetStmt \| PrintStmt`) |
+| Hidden or Pratt rule, or a choice of rules | The rule's group interface, `IStatementSyntax?` for `Hidden(LetStmt \| PrintStmt)`; for other choices the smallest group that holds all kinds, else `SyntaxWrapper?` |
+| Tokens and nodes mixed (`Hidden(Object \| Token(String))`) | `SyntaxElement?` |
+| Inside `Many`/`OneOrMore`, or a labelled `Many` | `SyntaxList<T>` with `T` from the rows above |
+| A labelled `SeparatedBy` | `SeparatedSyntaxList<T>` (elements, plus `Separators`) |
 
-Wrappers never throw: a missing child returns `null` or a Missing token. `SyntaxNode.As<TWrapper>()` and `switch` patterns on wrappers are both supported.
+- **Groups are interfaces**, not abstract classes: one `IXSyntax` per hidden rule and per Pratt rule, implemented by every node kind the rule can produce. A kind can be in several groups (MiniC's `VarDecl` is both a declaration and a statement), which single inheritance cannot express.
+- **Pratt nodes** have fixed properties: `PrefixExpr` has `Operator` and `Operand`, `BinaryExpr` has `Left`, `Operator` and `Right`, `PostfixExpr` has `Operand` and `Operator`. `PrimaryExpr` gets the labels of the primary alternatives, or, when they have none, one property `Value` for the whole primary.
+- **Hidden rules are inlined**: their labels become properties of the node that calls them.
+- **How a property finds its child**: labels are not stored in the tree. Each wrapper holds its node's shape (the rule body as child kinds, with the labels; runtime `SyntaxShape`), and matches the node's children against it on first use, like a small LL(1) parser over kinds with backtracking in choices. Error nodes are skipped, missing tokens are ordinary children, an absent element is just not found. So wrappers never throw, and every child of a tree without errors is accounted for (tested on all samples).
+- `SyntaxNode.As<T>()` returns the wrapper or null, cached on the node, so the same node always gives the same wrapper. `XParser.Wrap(node)` returns the wrapper of any kind. `switch` patterns on wrappers and group interfaces work.
+- Labels must be C# identifiers and must not collide with wrapper members such as `Kind` or `Span` (AL0309).
 
-**Transformations (generated)**
+**Transformations (generated, M8)**: the bases live in the runtime (`SyntaxVisitor<TResult>`, `SyntaxWalker`, `SyntaxRewriter`); the generated classes add one virtual method per node kind and dispatch on the kind. The prefix is the parser name without `Parser`.
 
-- `abstract class CalcSyntaxVisitor<TResult>` with one virtual `VisitX(XSyntax)` per kind and a default that visits children. This is how users build ASTs, evaluators or symbol tables.
-- `abstract class CalcSyntaxWalker` (void, depth-first) for analyses.
-- `class CalcSyntaxRewriter` returning new red trees that share unchanged green subtrees, for refactorings and formatting.
+- `abstract class CalcSyntaxVisitor<TResult>` with one virtual `VisitX(XSyntax)` per kind. The default visits the child nodes and combines their results with `AggregateResult` (the last child's result unless overridden; `DefaultResult` for a node without children). This is how users build ASTs, evaluators or symbol tables; `samples/Calc/CalcEvaluator.cs` is one (`--eval`).
+- `abstract class CalcSyntaxWalker` (void, depth-first) for analyses, with `VisitToken` for every token.
+- `class CalcSyntaxRewriter`: each `VisitX` returns the replacement (the node itself, another node, or null to remove it); `VisitToken` likewise, with `SyntaxToken.WithText` to change a token. The default rebuilds a node only when a child changed, so unchanged subtrees keep their green nodes. A changed root is a new red tree detached from the original `SyntaxTree`.
 
 **Debugging aids (runtime)**: `SyntaxNode.Dump()` prints an indented tree with spans and trivia; `EventBuffer.Dump()` prints the linear event log; `OnEnter`/`OnExit` implementations can record a trace consumed by `dotnet alegria trace`.
 
@@ -495,6 +502,7 @@ Ids are stable and documented. Ranges: AL01xx lexer declarations, AL02xx DSL syn
 | AL0306 | Error | Pratt operator conflicts (token both prefix and primary start, duplicate infix) |
 | AL0307 | Error | Same label with incompatible types in one rule |
 | AL0308 | Error | Left recursion that cannot be rewritten (added in M3) |
+| AL0309 | Error | Label that cannot be a typed-wrapper property: not a C# identifier, or a wrapper member such as `Kind` (added in M8) |
 | AL04xx | Error | External DSL syntax errors (one id per distinct error) |
 | AL1001 | Error | Unrecognised characters (one per run) |
 | AL1002 | Error | Expected X, found Y |

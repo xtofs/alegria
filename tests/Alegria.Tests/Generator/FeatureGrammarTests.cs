@@ -140,6 +140,24 @@ public class FeatureGrammarTests
     }
 
     [Fact]
+    public void Typed_view_of_the_sample_inputs()
+    {
+        var parse = Parser.Value.GetMethod("Parse", [typeof(string)])!;
+        var wrapMethod = Parser.Value.GetMethod("Wrap", [typeof(SyntaxNode)])!;
+        SyntaxWrapper? Wrap(SyntaxNode node) => (SyntaxWrapper?)wrapMethod.Invoke(null, [node]);
+        var all = new System.Text.StringBuilder();
+        var random = new Random(9);
+        foreach (string input in Inputs)
+        {
+            var tree = (SyntaxTree)parse.Invoke(null, [input])!;
+            all.Append("=== ").Append(input).Append('\n').Append(Syntax.TypedDump.Of(Wrap(tree.Root)!, tree.Info, Wrap));
+            foreach (string mutated in Mutations.Of(input, ((SyntaxTree)parse.Invoke(null, [input])!).Tokens, Vocabulary, 50, random))
+                Syntax.TypedDump.TouchAll(((SyntaxTree)parse.Invoke(null, [mutated])!).Root, Wrap);
+        }
+        Snapshot.Match(all.ToString(), "FeatureGrammar.typed");
+    }
+
+    [Fact]
     public void Generated_parser_matches_the_interpreter()
     {
         Type parser = Parser.Value;

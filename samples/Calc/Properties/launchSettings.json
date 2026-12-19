@@ -24,6 +24,11 @@
       "commandName": "Project",
       "commandLineArgs": "inputs/broken/truncated.calc --events",
       "workingDirectory": "."
+    },
+    "Calc: evaluate precedence.calc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/valid/precedence.calc --eval",
+      "workingDirectory": "."
     }
   }
 }

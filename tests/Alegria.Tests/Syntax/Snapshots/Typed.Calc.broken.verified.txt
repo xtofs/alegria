@@ -1,0 +1,94 @@
+=== bad-chars
+ProgramSyntax [0..27)
+  ~ LetStmtSyntax [0..9)
+    .Name = Ident "x"
+    .Value = PrimaryExprSyntax [7..9)
+      .Value = Number "1"
+  ~ ErrorSyntax [9..15)
+  ~ PrintStmtSyntax [15..26)
+    .Value = PrimaryExprSyntax [21..23)
+      .Value = Ident "x"
+    ~ ErrorSyntax [23..25)
+=== extra-token
+ProgramSyntax [0..24)
+  ~ LetStmtSyntax [0..12)
+    .Name = Ident "x"
+    .Value = PrimaryExprSyntax [9..11)
+      .Value = Number "1"
+    ~ ErrorSyntax [5..7)
+  ~ PrintStmtSyntax [12..23)
+    .Value = PrimaryExprSyntax [20..22)
+      .Value = Number "2"
+    ~ ErrorSyntax [18..20)
+=== garbage
+ProgramSyntax [0..11)
+  ~ ErrorSyntax [0..10)
+=== missing-name
+ProgramSyntax [0..18)
+  ~ LetStmtSyntax [0..8)
+    .Name = Ident missing
+    .Value = PrimaryExprSyntax [5..7)
+      .Value = Number "3"
+  ~ LetStmtSyntax [8..17)
+    .Name = Ident "z"
+    .Value = PrimaryExprSyntax [14..16)
+      .Value = Number "4"
+=== missing-operand
+ProgramSyntax [0..25)
+  ~ PrintStmtSyntax [0..11)
+    .Value = BinaryExprSyntax [5..9)
+      .Left = PrimaryExprSyntax [5..7)
+        .Value = Number "1"
+      .Operator = Plus "+"
+      .Right = null
+  ~ LetStmtSyntax [11..24)
+    .Name = Ident "y"
+    .Value = PrimaryExprSyntax [21..23)
+      .Value = Number "2"
+    ~ ErrorSyntax [19..21)
+=== missing-semicolon
+ProgramSyntax [0..19)
+  ~ LetStmtSyntax [0..9)
+    .Name = Ident "x"
+    .Value = PrimaryExprSyntax [7..9)
+      .Value = Number "1"
+  ~ PrintStmtSyntax [9..18)
+    .Value = PrimaryExprSyntax [15..17)
+      .Value = Ident "x"
+=== stray-tokens
+ProgramSyntax [0..36)
+  ~ PrintStmtSyntax [0..8)
+    .Value = PrimaryExprSyntax [5..7)
+      .Value = Number "1"
+  ~ ErrorSyntax [8..12)
+  ~ LetStmtSyntax [12..23)
+    .Name = Ident "x"
+    .Value = PrimaryExprSyntax [20..22)
+      .Value = Number "2"
+  ~ ErrorSyntax [23..26)
+  ~ PrintStmtSyntax [26..35)
+    .Value = PrimaryExprSyntax [32..34)
+      .Value = Ident "x"
+=== truncated
+ProgramSyntax [0..13)
+  ~ LetStmtSyntax [0..12)
+    .Name = Ident "x"
+    .Value = ParenExprSyntax [7..12)
+      ~ BinaryExprSyntax [9..12)
+        .Left = PrimaryExprSyntax [9..10)
+          .Value = Number "1"
+        .Operator = Plus "+"
+        .Right = null
+=== unclosed-paren
+ProgramSyntax [0..23)
+  ~ PrintStmtSyntax [0..13)
+    .Value = ParenExprSyntax [5..12)
+      ~ BinaryExprSyntax [7..12)
+        .Left = PrimaryExprSyntax [7..8)
+          .Value = Number "1"
+        .Operator = Plus "+"
+        .Right = PrimaryExprSyntax [10..12)
+          .Value = Number "2"
+  ~ PrintStmtSyntax [13..22)
+    .Value = PrimaryExprSyntax [19..21)
+      .Value = Number "3"

@@ -69,6 +69,7 @@ public class GeneratedLexerTests
         Snapshot.Match(run.GeneratedSources.Single(s => s.HintName == "Demo.Calc.CalcLexer.Lexer.g.cs").SourceText.ToString(), "CalcLexer.g");
         Snapshot.Match(run.GeneratedSources.Single(s => s.HintName == "Demo.Calc.CalcParser.Rules.g.cs").SourceText.ToString(), "CalcParser.Rules.g");
         Snapshot.Match(run.GeneratedSources.Single(s => s.HintName == "Demo.Calc.CalcParser.Parser.g.cs").SourceText.ToString(), "CalcParser.Parser.g");
+        Snapshot.Match(run.GeneratedSources.Single(s => s.HintName == "Demo.Calc.CalcParser.Syntax.g.cs").SourceText.ToString(), "CalcParser.Syntax.g");
     }
 
     [Fact]

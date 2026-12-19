@@ -320,7 +320,7 @@ internal static class GrammarChecks
     {
         var types = new Dictionary<string, List<string>>();
         var inner = new List<InlineNode>();
-        Collect(a, body, inList: false, types, inner);
+        Collect(a, rule.Name, body, inList: false, types, inner);
         foreach (KeyValuePair<string, List<string>> entry in types)
         {
             List<string> distinct = entry.Value.Distinct().ToList();
@@ -332,7 +332,7 @@ internal static class GrammarChecks
             CheckLabelScope(a, rule, n.Kind, n.Body);
     }
 
-    private static void Collect(GrammarAnalysis a, Expr e, bool inList, Dictionary<string, List<string>> types, List<InlineNode> inner)
+    private static void Collect(GrammarAnalysis a, string rule, Expr e, bool inList, Dictionary<string, List<string>> types, List<InlineNode> inner)
     {
         switch (e)
         {
@@ -341,6 +341,7 @@ internal static class GrammarChecks
                 return;
             case Labeled l:
             {
+                CheckLabelName(a, rule, l);
                 string type = LabelType(a, l.Body);
                 if (inList && !type.StartsWith("list", System.StringComparison.Ordinal)) type = "list of " + type;
                 if (!types.TryGetValue(l.Name, out List<string>? list)) types[l.Name] = list = new List<string>();
@@ -350,7 +351,41 @@ internal static class GrammarChecks
         }
         bool childInList = inList || e is Repeat || e is Separated;
         foreach (Expr child in GrammarAnalysis.Children(e))
-            Collect(a, child, childInList, types, inner);
+            Collect(a, rule, child, childInList, types, inner);
+    }
+
+    // Members of Alegria.SyntaxWrapper and object that a label property would collide with.
+    private static readonly HashSet<string> WrapperMembers = new()
+    {
+        "Syntax", "Kind", "Span", "FullSpan", "ShapeMatch", "Shape", "LabelCount",
+        "GetToken", "GetOptionalToken", "GetNode", "GetElement", "GetList", "GetSeparatedList",
+        "ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize",
+    };
+
+    private static readonly HashSet<string> CSharpKeywords = new()
+    {
+        "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class", "const",
+        "continue", "decimal", "default", "delegate", "do", "double", "else", "enum", "event", "explicit",
+        "extern", "false", "finally", "fixed", "float", "for", "foreach", "goto", "if", "implicit", "in", "int",
+        "interface", "internal", "is", "lock", "long", "namespace", "new", "null", "object", "operator", "out",
+        "override", "params", "private", "protected", "public", "readonly", "ref", "return", "sbyte", "sealed",
+        "short", "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw", "true", "try",
+        "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using", "virtual", "void", "volatile", "while",
+    };
+
+    // AL0309: each label becomes a property of the generated typed wrapper (section 11).
+    private static void CheckLabelName(GrammarAnalysis a, string rule, Labeled l)
+    {
+        string name = l.Name;
+        bool identifier = name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_')
+                          && name.All(c => char.IsLetterOrDigit(c) || c == '_')
+                          && !CSharpKeywords.Contains(name);
+        if (!identifier)
+            a.Report(GrammarDiagnosticIds.LabelName, GrammarSeverity.Error, rule, l.Loc,
+                $"Label '{name}' is not a C# identifier; it names a property of the typed wrapper.");
+        else if (WrapperMembers.Contains(name))
+            a.Report(GrammarDiagnosticIds.LabelName, GrammarSeverity.Error, rule, l.Loc,
+                $"Label '{name}' collides with the member '{name}' that every typed wrapper has; choose another name.");
     }
 
     // token, node, list of token, list of node; Optional only makes the property nullable.

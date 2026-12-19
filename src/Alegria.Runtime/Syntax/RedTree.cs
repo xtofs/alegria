@@ -14,6 +14,7 @@ public sealed class SyntaxNode
     private readonly SyntaxTree? _tree;
     private SyntaxNode?[]? _childNodes;
     private int[]? _childOffsets;
+    private SyntaxWrapper? _wrapper;
 
     internal SyntaxNode(GreenNode green, SyntaxNode? parent, int position, SyntaxTree? tree)
     {
@@ -56,6 +57,23 @@ public sealed class SyntaxNode
 
     /// <summary>True for error nodes (skipped tokens).</summary>
     public bool IsError => Kind == GrammarInfo.ErrorNodeKind;
+
+    /// <summary>
+    /// The typed wrapper of this node (section 11), or null when <typeparamref name="T"/> does not
+    /// wrap this node's kind. The wrapper is created once and cached on the node, so asking twice
+    /// returns the same instance.
+    /// </summary>
+    /// <typeparam name="T">A generated wrapper class, such as <c>LetStmtSyntax</c>.</typeparam>
+    public T? As<T>() where T : SyntaxWrapper, ISyntaxWrapper<T>
+    {
+        if (_wrapper is T cached)
+            return cached;
+        if (!T.CanWrap(Kind))
+            return null;
+        T created = T.Create(this);
+        _wrapper ??= created;
+        return created;
+    }
 
     /// <summary>
     /// The children, nodes and tokens, in source order, as an indexable list: <c>Count</c> and the
@@ -336,6 +354,23 @@ public readonly struct SyntaxToken
 
     /// <summary>True when the token was inserted by error recovery.</summary>
     public bool IsMissing => Green.IsMissing;
+
+    /// <summary>
+    /// A token of the same kind, trivia, flags and place with different text: the building block
+    /// of rewriters (see <see cref="SyntaxRewriter.VisitToken"/>). The original tree is unchanged.
+    /// </summary>
+    public SyntaxToken WithText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return WithGreen(new GreenToken(Kind, text, Green.LeadingTrivia.ToArray(), Green.Flags & ~TokenFlags.Missing, Green.Mode));
+    }
+
+    /// <summary>A token at the same place that wraps <paramref name="green"/> instead.</summary>
+    public SyntaxToken WithGreen(GreenToken green)
+    {
+        ArgumentNullException.ThrowIfNull(green);
+        return new SyntaxToken(green, Parent, Position);
+    }
 
     /// <summary>Span of the token text, without trivia.</summary>
     public TextSpan Span => new(Position + Green.LeadingTriviaWidth, Green.Text.Length);

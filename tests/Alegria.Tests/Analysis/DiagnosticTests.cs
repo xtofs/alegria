@@ -287,6 +287,20 @@ public class DiagnosticTests
             Rule("Y", T("c"))).Diagnostics);
     }
 
+    // ---- AL0309
+
+    [Fact]
+    public void AL0309_label_that_cannot_be_a_property()
+    {
+        Assert.Contains("is not a C# identifier", Single(Analyze(Rule("S", Seq(As(T("a"), "my name"), Eof))), "AL0309").Message);
+        Assert.Contains("is not a C# identifier", Single(Analyze(Rule("S", Seq(As(T("a"), "class"), Eof))), "AL0309").Message);
+        Assert.Contains("collides with the member 'Kind'", Single(Analyze(Rule("S", Seq(As(T("a"), "Kind"), Eof))), "AL0309").Message);
+    }
+
+    [Fact]
+    public void AL0309_not_reported_for_ordinary_labels() =>
+        Assert.Empty(Analyze(Rule("S", Seq(As(T("a"), "Name_2"), As(T("b"), "Value"), Eof))).Diagnostics);
+
     // ---- ordering
 
     [Fact]

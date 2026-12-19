@@ -6,7 +6,8 @@ namespace Alegria.Generator;
 /// <summary>
 /// The Alegria source generator (section 7, rule 2 of section 17): discovers lexers and parsers
 /// with <c>ForAttributeWithMetadataName</c>, builds equatable models, reports AL01xx to AL03xx
-/// diagnostics and emits the lexer (M5), the rule table and the parser (M6).
+/// diagnostics and emits the lexer (M5), the rule table and the parser (M6), and the typed wrappers, visitor,
+/// walker and rewriter (M8).
 /// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class ParserGenerator : IIncrementalGenerator
@@ -51,7 +52,10 @@ public sealed class ParserGenerator : IIncrementalGenerator
             {
                 var analysis = new Grammar.GrammarAnalysis(parser.Model);
                 if (!analysis.HasErrors)
+                {
                     spc.AddSource(HintName(parser.Namespace, parser.ClassName, "Parser"), ParserEmitter.Emit(parser, analysis));
+                    spc.AddSource(HintName(parser.Namespace, parser.ClassName, "Syntax"), SyntaxEmitter.Emit(parser, analysis));
+                }
             }
         });
     }

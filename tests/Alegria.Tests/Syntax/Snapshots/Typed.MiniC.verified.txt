@@ -1,0 +1,500 @@
+=== control
+ProgramSyntax [0..321)
+  ~ FnDeclSyntax [0..162)
+    .Name = Ident "fib"
+    .Params = ParamListSyntax [7..13)
+      .Items = list(1) separators: none
+        [0] ParamSyntax [7..13)
+          .Name = Ident "n"
+          .Type = IntType "int"
+    .Result = IntType "int"
+    .Body = BlockSyntax [21..162)
+      .Statements = list(1)
+        [0] IfStmtSyntax [23..160)
+          .Condition = BinaryExprSyntax [32..37)
+            .Left = PrimaryExprSyntax [32..33)
+              .Value = AccessSyntax [32..33)
+                .Member = null
+                .Args = null
+                .Name = Ident "n"
+            .Operator = Lt "<"
+            .Right = PrimaryExprSyntax [35..37)
+              .Value = Number "2"
+          .Then = BlockSyntax [38..64)
+            .Statements = list(1)
+              [0] ReturnStmtSyntax [40..58)
+                .Value = PrimaryExprSyntax [55..57)
+                  .Value = AccessSyntax [55..57)
+                    .Member = null
+                    .Args = null
+                    .Name = Ident "n"
+          .Else = IfStmtSyntax [69..160)
+            .Condition = BinaryExprSyntax [74..80)
+              .Left = PrimaryExprSyntax [74..75)
+                .Value = AccessSyntax [74..75)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "n"
+              .Operator = EqEq "=="
+              .Right = PrimaryExprSyntax [78..80)
+                .Value = Number "2"
+            .Then = BlockSyntax [81..107)
+              .Statements = list(1)
+                [0] ReturnStmtSyntax [83..101)
+                  .Value = PrimaryExprSyntax [98..100)
+                    .Value = Number "1"
+            .Else = BlockSyntax [112..160)
+              .Statements = list(1)
+                [0] ReturnStmtSyntax [114..154)
+                  .Value = BinaryExprSyntax [129..153)
+                    .Left = PrimaryExprSyntax [129..140)
+                      .Value = AccessSyntax [129..140)
+                        .Member = null
+                        .Args = ArgListSyntax [134..139)
+                          .Items = list(1) separators: none
+                            [0] BinaryExprSyntax [134..139)
+                              .Left = PrimaryExprSyntax [134..135)
+                                .Value = AccessSyntax [134..135)
+                                  .Member = null
+                                  .Args = null
+                                  .Name = Ident "n"
+                              .Operator = Minus "-"
+                              .Right = PrimaryExprSyntax [137..139)
+                                .Value = Number "1"
+                        .Name = null
+                        ~ AccessSyntax [129..133)
+                          .Member = null
+                          .Args = null
+                          .Name = Ident "fib"
+                    .Operator = Plus "+"
+                    .Right = PrimaryExprSyntax [142..153)
+                      .Value = AccessSyntax [142..153)
+                        .Member = null
+                        .Args = ArgListSyntax [147..152)
+                          .Items = list(1) separators: none
+                            [0] BinaryExprSyntax [147..152)
+                              .Left = PrimaryExprSyntax [147..148)
+                                .Value = AccessSyntax [147..148)
+                                  .Member = null
+                                  .Args = null
+                                  .Name = Ident "n"
+                              .Operator = Minus "-"
+                              .Right = PrimaryExprSyntax [150..152)
+                                .Value = Number "2"
+                        .Name = null
+                        ~ AccessSyntax [142..146)
+                          .Member = null
+                          .Args = null
+                          .Name = Ident "fib"
+  ~ FnDeclSyntax [162..320)
+    .Name = Ident "count"
+    .Params = ParamListSyntax [173..183)
+      .Items = list(1) separators: none
+        [0] ParamSyntax [173..183)
+          .Name = Ident "limit"
+          .Type = IntType "int"
+    .Result = null
+    .Body = BlockSyntax [184..320)
+      .Statements = list(3)
+        [0] VarDeclSyntax [186..201)
+          .Name = Ident "i"
+          .Type = null
+          .Value = PrimaryExprSyntax [198..200)
+            .Value = Number "0"
+        [1] WhileStmtSyntax [201..306)
+          .Condition = BinaryExprSyntax [213..234)
+            .Left = BinaryExprSyntax [213..222)
+              .Left = PrimaryExprSyntax [213..214)
+                .Value = AccessSyntax [213..214)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "i"
+              .Operator = Lt "<"
+              .Right = PrimaryExprSyntax [216..222)
+                .Value = AccessSyntax [216..222)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "limit"
+            .Operator = AndAnd "&&"
+            .Right = PrefixExprSyntax [225..234)
+              .Operator = Bang "!"
+              .Operand = PrimaryExprSyntax [227..234)
+                .Value = AccessSyntax [227..234)
+                  .Member = null
+                  .Args = ArgListSyntax [232..233)
+                    .Items = list(1) separators: none
+                      [0] PrimaryExprSyntax [232..233)
+                        .Value = AccessSyntax [232..233)
+                          .Member = null
+                          .Args = null
+                          .Name = Ident "i"
+                  .Name = null
+                  ~ AccessSyntax [227..231)
+                    .Member = null
+                    .Args = null
+                    .Name = Ident "done"
+          .Body = BlockSyntax [235..306)
+            .Statements = list(2)
+              [0] ExprStmtSyntax [237..256)
+                .Expression = BinaryExprSyntax [237..255)
+                  .Left = PrimaryExprSyntax [237..247)
+                    .Value = AccessSyntax [237..247)
+                      .Member = null
+                      .Args = null
+                      .Name = Ident "i"
+                  .Operator = Assign "="
+                  .Right = BinaryExprSyntax [249..255)
+                    .Left = PrimaryExprSyntax [249..251)
+                      .Value = AccessSyntax [249..251)
+                        .Member = null
+                        .Args = null
+                        .Name = Ident "i"
+                    .Operator = Plus "+"
+                    .Right = PrimaryExprSyntax [253..255)
+                      .Value = Number "1"
+              [1] BlockSyntax [256..300)
+                .Statements = list(1)
+                  [0] ExprStmtSyntax [266..290)
+                    .Expression = PrimaryExprSyntax [266..289)
+                      .Value = AccessSyntax [266..289)
+                        .Member = null
+                        .Args = ArgListSyntax [283..288)
+                          .Items = list(1) separators: none
+                            [0] BinaryExprSyntax [283..288)
+                              .Left = PrimaryExprSyntax [283..284)
+                                .Value = AccessSyntax [283..284)
+                                  .Member = null
+                                  .Args = null
+                                  .Name = Ident "i"
+                              .Operator = Percent "%"
+                              .Right = PrimaryExprSyntax [286..288)
+                                .Value = Number "3"
+                        .Name = null
+                        ~ AccessSyntax [266..282)
+                          .Member = null
+                          .Args = null
+                          .Name = Ident "log"
+        [2] ReturnStmtSyntax [306..318)
+          .Value = null
+=== hello
+ProgramSyntax [0..66)
+  ~ FnDeclSyntax [0..65)
+    .Name = Ident "main"
+    .Params = ParamListSyntax [33..33)
+      .Items = list(0) separators: none
+    .Result = null
+    .Body = BlockSyntax [34..65)
+      .Statements = list(1)
+        [0] ExprStmtSyntax [36..63)
+          .Expression = PrimaryExprSyntax [36..62)
+            .Value = AccessSyntax [36..62)
+              .Member = null
+              .Args = ArgListSyntax [47..61)
+                .Items = list(1) separators: none
+                  [0] PrimaryExprSyntax [47..61)
+                    .Value = StringLitSyntax [47..61)
+                      .Parts = list(1)
+                        [0] StrText "hello, world"
+              .Name = null
+              ~ AccessSyntax [36..46)
+                .Member = null
+                .Args = null
+                .Name = Ident "print"
+=== precedence
+ProgramSyntax [0..148)
+  ~ FnDeclSyntax [0..147)
+    .Name = Ident "ops"
+    .Params = ParamListSyntax [7..7)
+      .Items = list(0) separators: none
+    .Result = BoolType "bool"
+    .Body = BlockSyntax [16..147)
+      .Statements = list(4)
+        [0] VarDeclSyntax [18..53)
+          .Name = Ident "a"
+          .Type = null
+          .Value = BinaryExprSyntax [30..52)
+            .Left = BinaryExprSyntax [30..40)
+              .Left = PrimaryExprSyntax [30..32)
+                .Value = Number "1"
+              .Operator = Plus "+"
+              .Right = BinaryExprSyntax [34..40)
+                .Left = PrimaryExprSyntax [34..36)
+                  .Value = Number "2"
+                .Operator = Star "*"
+                .Right = PrimaryExprSyntax [38..40)
+                  .Value = Number "3"
+            .Operator = Minus "-"
+            .Right = BinaryExprSyntax [42..52)
+              .Left = BinaryExprSyntax [42..48)
+                .Left = PrimaryExprSyntax [42..44)
+                  .Value = Number "4"
+                .Operator = Slash "/"
+                .Right = PrimaryExprSyntax [46..48)
+                  .Value = Number "2"
+              .Operator = Percent "%"
+              .Right = PrimaryExprSyntax [50..52)
+                .Value = Number "3"
+        [1] VarDeclSyntax [53..80)
+          .Name = Ident "b"
+          .Type = null
+          .Value = BinaryExprSyntax [65..79)
+            .Left = PrefixExprSyntax [65..68)
+              .Operator = Minus "-"
+              .Operand = PrimaryExprSyntax [67..68)
+                .Value = AccessSyntax [67..68)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "a"
+            .Operator = Star "*"
+            .Right = PrefixExprSyntax [70..79)
+              .Operator = Minus "-"
+              .Operand = ParenExprSyntax [72..79)
+                .Value = BinaryExprSyntax [73..78)
+                  .Left = PrimaryExprSyntax [73..74)
+                    .Value = AccessSyntax [73..74)
+                      .Member = null
+                      .Args = null
+                      .Name = Ident "a"
+                  .Operator = Plus "+"
+                  .Right = PrimaryExprSyntax [76..78)
+                    .Value = Number "1"
+        [2] ExprStmtSyntax [80..95)
+          .Expression = BinaryExprSyntax [80..94)
+            .Left = PrimaryExprSyntax [80..86)
+              .Value = AccessSyntax [80..86)
+                .Member = null
+                .Args = null
+                .Name = Ident "a"
+            .Operator = Assign "="
+            .Right = BinaryExprSyntax [88..94)
+              .Left = PrimaryExprSyntax [88..90)
+                .Value = AccessSyntax [88..90)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "b"
+              .Operator = Assign "="
+              .Right = PrimaryExprSyntax [92..94)
+                .Value = Number "3"
+        [3] ReturnStmtSyntax [95..145)
+          .Value = BinaryExprSyntax [106..144)
+            .Left = BinaryExprSyntax [106..113)
+              .Left = PrimaryExprSyntax [106..108)
+                .Value = AccessSyntax [106..108)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "a"
+              .Operator = Le "<="
+              .Right = PrimaryExprSyntax [111..113)
+                .Value = AccessSyntax [111..113)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "b"
+            .Operator = OrOr "||"
+            .Right = BinaryExprSyntax [116..144)
+              .Left = BinaryExprSyntax [116..123)
+                .Left = PrimaryExprSyntax [116..118)
+                  .Value = AccessSyntax [116..118)
+                    .Member = null
+                    .Args = null
+                    .Name = Ident "a"
+                .Operator = Ge ">="
+                .Right = PrimaryExprSyntax [121..123)
+                  .Value = AccessSyntax [121..123)
+                    .Member = null
+                    .Args = null
+                    .Name = Ident "b"
+              .Operator = AndAnd "&&"
+              .Right = BinaryExprSyntax [126..144)
+                .Left = PrefixExprSyntax [126..136)
+                  .Operator = Bang "!"
+                  .Operand = ParenExprSyntax [128..136)
+                    .Value = BinaryExprSyntax [129..135)
+                      .Left = PrimaryExprSyntax [129..130)
+                        .Value = AccessSyntax [129..130)
+                          .Member = null
+                          .Args = null
+                          .Name = Ident "a"
+                      .Operator = NotEq "!="
+                      .Right = PrimaryExprSyntax [133..135)
+                        .Value = AccessSyntax [133..135)
+                          .Member = null
+                          .Args = null
+                          .Name = Ident "b"
+                .Operator = EqEq "=="
+                .Right = PrimaryExprSyntax [139..144)
+                  .Value = True "true"
+=== strings
+ProgramSyntax [0..215)
+  ~ VarDeclSyntax [0..28)
+    .Name = Ident "greeting"
+    .Type = StringType "string"
+    .Value = PrimaryExprSyntax [22..27)
+      .Value = StringLitSyntax [22..27)
+        .Parts = list(1)
+          [0] StrText "hi"
+  ~ FnDeclSyntax [28..131)
+    .Name = Ident "describe"
+    .Params = ParamListSyntax [42..64)
+      .Items = list(2) separators: Comma ","
+        [0] ParamSyntax [42..54)
+          .Name = Ident "name"
+          .Type = StringType "string"
+        [1] ParamSyntax [55..64)
+          .Name = Ident "age"
+          .Type = IntType "int"
+    .Result = StringType "string"
+    .Body = BlockSyntax [75..131)
+      .Statements = list(1)
+        [0] ReturnStmtSyntax [77..129)
+          .Value = PrimaryExprSyntax [88..128)
+            .Value = StringLitSyntax [88..128)
+              .Parts = list(5)
+                [0] InterpolationSyntax [90..97)
+                  .Value = PrimaryExprSyntax [92..96)
+                    .Value = AccessSyntax [92..96)
+                      .Member = null
+                      .Args = null
+                      .Name = Ident "name"
+                [1] StrText " is "
+                [2] InterpolationSyntax [101..115)
+                  .Value = BinaryExprSyntax [103..114)
+                    .Left = BinaryExprSyntax [103..110)
+                      .Left = PrimaryExprSyntax [103..106)
+                        .Value = AccessSyntax [103..106)
+                          .Member = null
+                          .Args = null
+                          .Name = Ident "age"
+                      .Operator = Plus "+"
+                      .Right = PrimaryExprSyntax [108..110)
+                        .Value = Number "1"
+                    .Operator = Minus "-"
+                    .Right = PrimaryExprSyntax [112..114)
+                      .Value = Number "1"
+                [3] StrText " years old"
+                [4] StrEscape "\n"
+  ~ FnDeclSyntax [131..214)
+    .Name = Ident "nested"
+    .Params = ParamListSyntax [143..143)
+      .Items = list(0) separators: none
+    .Result = StringType "string"
+    .Body = BlockSyntax [154..214)
+      .Statements = list(1)
+        [0] ReturnStmtSyntax [156..212)
+          .Value = PrimaryExprSyntax [167..211)
+            .Value = StringLitSyntax [167..211)
+              .Parts = list(7)
+                [0] StrText "outer "
+                [1] InterpolationSyntax [175..196)
+                  .Value = PrimaryExprSyntax [177..194)
+                    .Value = StringLitSyntax [177..194)
+                      .Parts = list(2)
+                        [0] StrText "inner "
+                        [1] InterpolationSyntax [185..193)
+                          .Value = BinaryExprSyntax [187..192)
+                            .Left = PrimaryExprSyntax [187..188)
+                              .Value = Number "1"
+                            .Operator = Plus "+"
+                            .Right = PrimaryExprSyntax [190..192)
+                              .Value = Number "2"
+                [2] StrText " "
+                [3] StrEscape "\""
+                [4] StrText "quoted"
+                [5] StrEscape "\""
+                [6] StrText " $5"
+=== structs
+ProgramSyntax [0..208)
+  ~ StructDeclSyntax [0..40)
+    .Name = Ident "Point"
+    .Fields = list(2)
+      [0] FieldSyntax [14..26)
+        .Name = Ident "x"
+        .Type = IntType "int"
+      [1] FieldSyntax [26..38)
+        .Name = Ident "y"
+        .Type = IntType "int"
+  ~ FnDeclSyntax [40..207)
+    .Name = Ident "dist2"
+    .Params = ParamListSyntax [94..112)
+      .Items = list(2) separators: Comma ","
+        [0] ParamSyntax [94..102)
+          .Name = Ident "a"
+          .Type = Ident "Point"
+        [1] ParamSyntax [103..112)
+          .Name = Ident "b"
+          .Type = Ident "Point"
+    .Result = IntType "int"
+    .Body = BlockSyntax [120..207)
+      .Statements = list(3)
+        [0] VarDeclSyntax [122..146)
+          .Name = Ident "dx"
+          .Type = null
+          .Value = BinaryExprSyntax [135..145)
+            .Left = PrimaryExprSyntax [135..139)
+              .Value = AccessSyntax [135..139)
+                .Member = Ident "x"
+                .Args = null
+                .Name = null
+                ~ AccessSyntax [135..137)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "a"
+            .Operator = Minus "-"
+            .Right = PrimaryExprSyntax [141..145)
+              .Value = AccessSyntax [141..145)
+                .Member = Ident "x"
+                .Args = null
+                .Name = null
+                ~ AccessSyntax [141..143)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "b"
+        [1] VarDeclSyntax [146..175)
+          .Name = Ident "dy"
+          .Type = IntType "int"
+          .Value = BinaryExprSyntax [164..174)
+            .Left = PrimaryExprSyntax [164..168)
+              .Value = AccessSyntax [164..168)
+                .Member = Ident "y"
+                .Args = null
+                .Name = null
+                ~ AccessSyntax [164..166)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "a"
+            .Operator = Minus "-"
+            .Right = PrimaryExprSyntax [170..174)
+              .Value = AccessSyntax [170..174)
+                .Member = Ident "y"
+                .Args = null
+                .Name = null
+                ~ AccessSyntax [170..172)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "b"
+        [2] ReturnStmtSyntax [175..205)
+          .Value = BinaryExprSyntax [186..204)
+            .Left = BinaryExprSyntax [186..194)
+              .Left = PrimaryExprSyntax [186..189)
+                .Value = AccessSyntax [186..189)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "dx"
+              .Operator = Star "*"
+              .Right = PrimaryExprSyntax [191..194)
+                .Value = AccessSyntax [191..194)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "dx"
+            .Operator = Plus "+"
+            .Right = BinaryExprSyntax [196..204)
+              .Left = PrimaryExprSyntax [196..199)
+                .Value = AccessSyntax [196..199)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "dy"
+              .Operator = Star "*"
+              .Right = PrimaryExprSyntax [201..204)
+                .Value = AccessSyntax [201..204)
+                  .Member = null
+                  .Args = null
+                  .Name = Ident "dy"
