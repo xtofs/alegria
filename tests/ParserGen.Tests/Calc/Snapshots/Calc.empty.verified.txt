@@ -1,0 +1,3 @@
+Program [0..0)
+└─ EndOfInput [0..0) ""
+--- diagnostics

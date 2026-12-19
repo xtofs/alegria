@@ -1,0 +1,6 @@
+  // leading comment
+
+let   answer=42 ;   // trailing comment
+print answer	;
+
+// comment at end without newline

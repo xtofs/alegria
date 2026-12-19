@@ -1,0 +1,10 @@
+Program [0..11)
+├─ Error [0..10)
+│  ├─ RParen [0..1) ")"
+│  ├─ LParen [1..2) "("
+│  ├─ Star [2..3) "*"
+│  └─ Error [3..10) "&^%$#@!"
+└─ EndOfInput [11..11) ""  trivia: Whitespace "\n"
+--- diagnostics
+PG1001 [3..10): unrecognised characters '&^%$#@!'
+PG1002 [0..1): expected statement, found ')'

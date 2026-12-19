@@ -1,0 +1,19 @@
+{
+  "profiles": {
+    "Calc: precedence.calc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/valid/precedence.calc",
+      "workingDirectory": "."
+    },
+    "Calc: broken/truncated.calc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/broken/truncated.calc",
+      "workingDirectory": "."
+    },
+    "Calc: inline text": {
+      "commandName": "Project",
+      "commandLineArgs": "--text \"print 1 + 2 * 3;\"",
+      "workingDirectory": "."
+    }
+  }
+}

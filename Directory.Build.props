@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <!-- D6: runtime and generated code target net8.0. Let tests and tools run on a newer runtime
+         when the 8.0 runtime is not installed. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>

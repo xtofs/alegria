@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs Rule objects directly against a token buffer (M2). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ParserGen.Interpreter</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ParserGen.Runtime\ParserGen.Runtime.csproj" />
+    <ProjectReference Include="..\ParserGen.Grammar\ParserGen.Grammar.csproj" />
+  </ItemGroup>
+</Project>

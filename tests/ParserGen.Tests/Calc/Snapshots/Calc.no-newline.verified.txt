@@ -1,0 +1,8 @@
+Program [0..8)
+├─ PrintStmt [0..8)
+│  ├─ Print [0..5) "print"
+│  ├─ PrimaryExpr [5..7)
+│  │  └─ Number [6..7) "1"  trivia: Whitespace " "
+│  └─ Semi [7..8) ";"
+└─ EndOfInput [8..8) ""
+--- diagnostics
