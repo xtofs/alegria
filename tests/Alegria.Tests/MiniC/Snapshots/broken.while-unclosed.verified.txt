@@ -1,0 +1,8 @@
+  1 | fn main() {
+  2 |     while (x < 1 {
+    |                  ^ AL1002: expected ')', found '{'
+  3 |         x = x + 1;
+  4 |     }
+  5 | }
+--- recovery
+missing RParen at 28 in WhileStmt

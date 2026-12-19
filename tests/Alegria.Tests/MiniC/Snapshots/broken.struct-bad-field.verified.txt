@@ -1,0 +1,8 @@
+  1 | struct P {
+  2 |     x: int;
+  3 |     42;
+    |     ^^ AL1002: expected Ident, found Number '42'
+  4 |     y: bool;
+  5 | }
+--- recovery
+error node [27..30): "\n    42;"

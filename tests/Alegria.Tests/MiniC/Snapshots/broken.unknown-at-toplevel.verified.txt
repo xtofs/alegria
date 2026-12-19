@@ -1,0 +1,5 @@
+  1 | @@@
+    | ^^^ AL1001: unrecognised characters '@@@'
+  2 | fn main() { }
+--- recovery
+error node [0..3): "@@@"

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- External .grammar front-end (M9). netstandard2.0 so it can be compiled into the generator. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Alegria.External</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Alegria.Grammar\Alegria.Grammar.csproj" />
+  </ItemGroup>
+</Project>

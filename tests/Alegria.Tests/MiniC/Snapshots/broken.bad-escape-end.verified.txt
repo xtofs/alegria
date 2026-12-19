@@ -1,0 +1,11 @@
+  1 | fn main() {
+  2 |     print("a\
+    |             ^ AL1001: unrecognised characters '\'
+  3 |     x();
+    |        ^ AL1002: expected ')', found ';'
+  4 | }
+--- recovery
+error node [24..25): "\"
+missing QuoteEnd at 25 in StringLit
+missing Comma at 25 in ArgList
+missing RParen at 33 in Access

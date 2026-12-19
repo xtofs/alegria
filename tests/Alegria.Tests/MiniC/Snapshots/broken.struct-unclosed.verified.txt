@@ -1,0 +1,6 @@
+  1 | struct P {
+  2 |     x: int;
+    |            ^ AL1002: expected '}', found 'fn'
+  3 | fn main() { }
+--- recovery
+missing RBrace at 22 in StructDecl

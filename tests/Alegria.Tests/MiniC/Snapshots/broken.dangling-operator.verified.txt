@@ -1,0 +1,5 @@
+  1 | fn main() {
+  2 |     let x = 1 +;
+    |                ^ AL1002: expected expression, found ';'
+  3 | }
+--- recovery

@@ -1,0 +1,8 @@
+  1 | fn main() {
+  2 |     if (x) return;
+    |            ^^^^^^ AL1002: expected '{', found 'return'
+  3 | }
+    |  ^ AL1002: expected '}', found end of input
+--- recovery
+missing LBrace at 22 in Block
+missing RBrace at 32 in Block

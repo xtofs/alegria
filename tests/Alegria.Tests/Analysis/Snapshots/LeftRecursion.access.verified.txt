@@ -1,0 +1,14 @@
+Program [0..7)
+├─ Access [0..7)
+│  ├─ Access [0..5)
+│  │  ├─ Access [0..3)
+│  │  │  ├─ Access [0..1)
+│  │  │  │  └─ Name [0..1) "a"
+│  │  │  ├─ Dot [1..2) "."
+│  │  │  └─ Name [2..3) "b"
+│  │  ├─ LParen [3..4) "("
+│  │  └─ RParen [4..5) ")"
+│  ├─ Dot [5..6) "."
+│  └─ Name [6..7) "c"
+└─ EndOfInput [7..7) ""
+--- diagnostics

@@ -1,0 +1,7 @@
+{
+  "name": "Alegria",
+  "version": 1.0,
+  "tags": ["parser", "generator"],
+  "nested": { "a": [1, -2.5e3, true, false, null], "b": {} },
+  "empty": []
+}

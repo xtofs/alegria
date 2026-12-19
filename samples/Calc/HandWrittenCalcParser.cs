@@ -1,4 +1,4 @@
-using ParserGen;
+using Alegria;
 using K = Demo.Calc.CalcKinds;
 using SyntaxKind = Demo.Calc.CalcSyntaxKind;
 
@@ -14,7 +14,7 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
     private HandWrittenCalcParser(TokenBuffer tokens) : base(tokens, CalcInfo.Instance) { }
 
     /// <summary>Lexes and parses <paramref name="source"/>.</summary>
-    public static SyntaxTree Parse(string source) => Parse(CalcLexer.Lex(source), out _);
+    public static SyntaxTree Parse(string source) => Parse(HandWrittenCalcLexer.Lex(source), out _);
 
     /// <summary>Parses <paramref name="tokens"/>; also returns the event log.</summary>
     public static SyntaxTree Parse(TokenBuffer tokens, out EventBuffer events)
@@ -41,9 +41,10 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
         public static readonly TokenSet LetStmt_1 = TokenSet.Of(K.Ident, K.Assign, K.Semi) | ExprFirst;
         public static readonly TokenSet LetStmt_2 = TokenSet.Of(K.Assign, K.Semi) | ExprFirst;
         public static readonly TokenSet LetStmt_3 = TokenSet.Of(K.Semi) | ExprFirst;
+        // A rule call's recovery is local: what follows the call in its sequence, not global FOLLOW.
         public static readonly TokenSet Semi = TokenSet.Of(K.Semi);
-        public static readonly TokenSet PrintStmt_1 = TokenSet.Of(K.Semi) | ExprFirst;
         public static readonly TokenSet RParen = TokenSet.Of(K.RParen);
+        public static readonly TokenSet PrintStmt_1 = TokenSet.Of(K.Semi) | ExprFirst;
     }
 
     // CalcParser.Program => Many(Statement) + EndOfInput
@@ -94,9 +95,10 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
     {
         OnEnter(CalcRuleId.LetStmt);
         var m = Start();
-        Expect(K.Let, recovery | Sets.LetStmt_1);
-        Expect(K.Ident, recovery | Sets.LetStmt_2);
-        Expect(K.Assign, recovery | Sets.LetStmt_3);
+        // The third argument is what can come right after the token (section 10, step 2).
+        Expect(K.Let, recovery | Sets.LetStmt_1, Sets.LetStmt_1);
+        Expect(K.Ident, recovery | Sets.LetStmt_2, Sets.LetStmt_2);
+        Expect(K.Assign, recovery | Sets.LetStmt_3, Sets.LetStmt_3);
         ParseExpr(0, recovery | Sets.Semi);
         Expect(K.Semi, recovery);
         Complete(m, (ushort)SyntaxKind.LetStmt);
@@ -108,7 +110,7 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
     {
         OnEnter(CalcRuleId.PrintStmt);
         var m = Start();
-        Expect(K.Print, recovery | Sets.PrintStmt_1);
+        Expect(K.Print, recovery | Sets.PrintStmt_1, Sets.PrintStmt_1);
         ParseExpr(0, recovery | Sets.Semi);
         Expect(K.Semi, recovery);
         Complete(m, (ushort)SyntaxKind.PrintStmt);
@@ -117,11 +119,14 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
 
     // CalcParser.Expr => Pratt(primary: Number | Ident | Node("ParenExpr", LParen + Expr + RParen),
     //                          Prefix(Minus, 30), InfixLeft(20, Star, Slash), InfixLeft(10, Plus, Minus))
+    //                   .Label("expression")
     private void ParseExpr(int minPower, in TokenSet recovery)
     {
         OnEnter(CalcRuleId.Expr);
         var start = Start();
         CompletedMarker lhs;
+        while (true)
+        {
         switch (Current)
         {
             case K.Minus:
@@ -142,9 +147,16 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
             default:
                 Abandon(start);
                 ReportExpected("expression");
-                SkipUntil(recovery);
+                // Skip the garbage; if an operand follows it ("1 + * 2"), parse that operand.
+                if (SkipUntil(recovery | Sets.ExprFirst) && AtAny(Sets.ExprFirst))
+                {
+                    start = Start();
+                    continue;
+                }
                 OnExit(CalcRuleId.Expr);
                 return;
+        }
+        break;
         }
 
         while (true)

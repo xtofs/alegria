@@ -1,0 +1,11 @@
+Document [0..9)
+├─ Object [0..8)
+│  ├─ LBrace [0..1) "{"
+│  ├─ Error [1..6)
+│  │  ├─ Error [2..3) "a"  trivia: Whitespace "␠"
+│  │  ├─ Colon [3..4) ":"
+│  │  └─ Number [5..6) "1"  trivia: Whitespace "␠"
+│  └─ RBrace [7..8) "}"  trivia: Whitespace "␠"
+└─ EndOfInput [9..9) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1001 [2..3): unrecognised characters 'a'

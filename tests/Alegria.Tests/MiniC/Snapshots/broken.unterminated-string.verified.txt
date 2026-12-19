@@ -1,0 +1,10 @@
+  1 | fn main() {
+  2 |     print("hello);
+    |                   ^ AL1002: expected '"', found Ident 'print'
+  3 |     print(2);
+    |             ^ AL1002: expected ')', found ';'
+  4 | }
+--- recovery
+missing QuoteEnd at 30 in StringLit
+missing Comma at 30 in ArgList
+missing RParen at 43 in Access

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using ParserGen;
+using Alegria;
 // M1 check from section 5: an alias to the closed generic attribute keeps [Token(...)] short.
-using TokenAttribute = ParserGen.TokenAttribute<Demo.Calc.CalcToken>;
+using TokenAttribute = Alegria.TokenAttribute<Demo.Calc.CalcToken>;
 
 namespace Demo.Calc;
 
@@ -28,7 +28,7 @@ public enum CalcToken : ushort
 [Brackets("(", ")")]
 public partial class CalcLexer
 {
-    [Token(CalcToken.Number)]     [GeneratedRegex(@"\G\d+(\.\d+)?")] private static partial Regex Number();
+    [Token(CalcToken.Number)]     [GeneratedRegex(@"\G\d+(?:\.\d+)?")] private static partial Regex Number();
     [Token(CalcToken.Ident)]      [GeneratedRegex(@"\G[A-Za-z_]\w*")] private static partial Regex Ident();
     [Token(CalcToken.Whitespace)] [GeneratedRegex(@"\G\s+")]          private static partial Regex Ws();
     [Token(CalcToken.Comment)]    [GeneratedRegex(@"\G//[^\n]*")]     private static partial Regex LineComment();

@@ -1,0 +1,6 @@
+  1 | fn main() { }
+  2 | 42 + 1;
+    | ^^ AL1002: expected declaration, found Number '42'
+  3 | fn other() { }
+--- recovery
+error node [14..21): "\n42 + 1;"

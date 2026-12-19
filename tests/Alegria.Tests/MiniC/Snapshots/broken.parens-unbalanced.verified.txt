@@ -1,0 +1,9 @@
+  1 | fn main() {
+  2 |     let x = ((1 + 2);
+    |                     ^ AL1002: expected ')', found ';'
+  3 |     let y = (1 + 2));
+    |                    ^ AL1003: unexpected ')'
+  4 | }
+--- recovery
+error node [53..54): ")"
+missing RParen at 32 in ParenExpr

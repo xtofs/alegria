@@ -1,0 +1,5 @@
+  1 | fn main() {
+  2 |     if () { }
+    |         ^ AL1002: expected expression, found ')'
+  3 | }
+--- recovery

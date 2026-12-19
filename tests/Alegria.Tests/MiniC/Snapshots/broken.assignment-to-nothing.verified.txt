@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     = 1;
+    |     ^ AL1002: expected statement, found '='
+  3 | }
+--- recovery
+error node [16..17): "\n    ="

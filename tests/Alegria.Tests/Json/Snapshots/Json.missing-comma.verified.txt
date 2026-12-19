@@ -1,0 +1,16 @@
+Document [0..18)
+├─ Object [0..17)
+│  ├─ LBrace [0..1) "{"
+│  ├─ Member [1..8)
+│  │  ├─ String [2..5) ""a""  trivia: Whitespace "␠"
+│  │  ├─ Colon [5..6) ":"
+│  │  └─ Number [7..8) "1"  trivia: Whitespace "␠"
+│  ├─ Comma [8..8) missing
+│  ├─ Member [8..15)
+│  │  ├─ String [9..12) ""b""  trivia: Whitespace "␠"
+│  │  ├─ Colon [12..13) ":"
+│  │  └─ Number [14..15) "2"  trivia: Whitespace "␠"
+│  └─ RBrace [16..17) "}"  trivia: Whitespace "␠"
+└─ EndOfInput [18..18) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1002 [9..12): expected ',', found String '"b"'

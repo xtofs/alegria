@@ -1,0 +1,7 @@
+  1 | fn main() {
+  2 |     a.;
+    |       ^ AL1003: unexpected ';'
+  3 |     b.c;
+  4 | }
+--- recovery
+error node [18..19): ";"

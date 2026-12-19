@@ -1,0 +1,12 @@
+Document [0..8)
+├─ Array [0..3)
+│  ├─ LBracket [0..1) "["
+│  ├─ Number [1..2) "1"
+│  └─ RBracket [2..3) "]"
+├─ Error [3..7)
+│  ├─ LBracket [4..5) "["  trivia: Whitespace "␠"
+│  ├─ Number [5..6) "2"
+│  └─ RBracket [6..7) "]"
+└─ EndOfInput [8..8) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1002 [4..5): expected end of input, found '['

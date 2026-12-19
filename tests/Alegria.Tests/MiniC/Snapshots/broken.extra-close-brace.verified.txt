@@ -1,0 +1,7 @@
+  1 | fn main() {
+  2 |     let x = 1;
+  3 | }}
+    |  ^ AL1002: expected declaration, found '}'
+  4 | fn other() { }
+--- recovery
+error node [28..29): "}"

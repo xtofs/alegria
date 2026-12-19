@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     let x = 1 + * 2;
+    |                 ^ AL1002: expected expression, found '*'
+  3 | }
+--- recovery
+error node [28..29): " *"

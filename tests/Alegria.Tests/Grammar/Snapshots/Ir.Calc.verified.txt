@@ -1,0 +1,77 @@
+Grammar Demo.Calc.CalcParser  start: Program
+├─ Lexer CalcLexer  tokens: CalcToken
+│  ├─ Plus = 0  literal '+'
+│  ├─ Minus = 1  literal '-'
+│  ├─ Star = 2  literal '*'
+│  ├─ Slash = 3  literal '/'
+│  ├─ LParen = 4  literal '('
+│  ├─ RParen = 5  literal ')'
+│  ├─ Assign = 6  literal '='
+│  ├─ Semi = 7  literal ';'
+│  ├─ Let = 8  keyword 'let'
+│  ├─ Print = 9  keyword 'print'
+│  ├─ Number = 10  pattern `\G\d+(?:\.\d+)?`  first: [0-9 +Digit]
+│  ├─ Ident = 11  pattern `\G[A-Za-z_]\w*`  first: [A-Z_a-z]  keywords
+│  ├─ Whitespace = 12  trivia `\G\s+`  first: [\x09-\x0D\x20 +Whitespace]
+│  ├─ Comment = 13  trivia `\G//[^\n]*`  first: [/]
+│  ├─ EndOfInput = 14  end of input
+│  ├─ Error = 15  error token
+│  └─ Brackets LParen RParen
+├─ Rules
+│  ├─ Program
+│  │  ├─ FIRST  { 'let', 'print', end of input }
+│  │  ├─ FOLLOW { }
+│  │  └─ Seq
+│  │     ├─ Many
+│  │     │  └─ Rule Statement
+│  │     └─ EndOfInput
+│  ├─ Statement  (hidden, label "statement", sync ';')
+│  │  ├─ FIRST  { 'let', 'print' }
+│  │  ├─ FOLLOW { 'let', 'print', end of input }
+│  │  └─ Choice
+│  │     ├─ Rule LetStmt
+│  │     └─ Rule PrintStmt
+│  ├─ LetStmt
+│  │  ├─ FIRST  { 'let' }
+│  │  ├─ FOLLOW { 'let', 'print', end of input }
+│  │  └─ Seq
+│  │     ├─ Token 'let'
+│  │     ├─ As "Name"
+│  │     │  └─ Token Ident
+│  │     ├─ Token '='
+│  │     ├─ As "Value"
+│  │     │  └─ Rule Expr
+│  │     └─ Token ';'
+│  ├─ PrintStmt
+│  │  ├─ FIRST  { 'print' }
+│  │  ├─ FOLLOW { 'let', 'print', end of input }
+│  │  └─ Seq
+│  │     ├─ Token 'print'
+│  │     ├─ As "Value"
+│  │     │  └─ Rule Expr
+│  │     └─ Token ';'
+│  └─ Expr  (Pratt: operator nodes only, label "expression")
+│     ├─ FIRST  { '-', '(', Number, Ident }
+│     ├─ FOLLOW { ')', ';' }
+│     └─ Pratt
+│        ├─ primary
+│        │  └─ Choice
+│        │     ├─ Token Number
+│        │     ├─ Token Ident
+│        │     └─ Node ParenExpr
+│        │        └─ Seq
+│        │           ├─ Token '('
+│        │           ├─ Rule Expr
+│        │           └─ Token ')'
+│        ├─ InfixLeft 10  '+' '-'
+│        ├─ InfixLeft 20  '*' '/'
+│        └─ Prefix 30  '-'
+└─ Node kinds
+   ├─ 0 Error
+   ├─ 1 Program
+   ├─ 2 LetStmt
+   ├─ 3 PrintStmt
+   ├─ 4 ParenExpr
+   ├─ 5 PrefixExpr
+   ├─ 6 BinaryExpr
+   └─ 7 PrimaryExpr

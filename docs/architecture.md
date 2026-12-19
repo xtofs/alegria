@@ -2,7 +2,7 @@
 
 ## 1. Purpose, scope and fixed decisions
 
-This document specifies a .NET framework that turns a grammar written in an internal C# DSL into a fast, debuggable, source-generated lexer and parser. It is written for the agent implementing it: sections 4 to 14 are the specification, section 15 is the build order with acceptance criteria, section 16 the testing strategy, and section 17 lists the rules to follow while coding. Working name of the framework and root namespace: `ParserGen`.
+This document specifies a .NET framework that turns a grammar written in an internal C# DSL into a fast, debuggable, source-generated lexer and parser. It is written for the agent implementing it: sections 4 to 14 are the specification, section 15 is the build order with acceptance criteria, section 16 the testing strategy, and section 17 lists the rules to follow while coding. Working name of the framework and root namespace: `Alegria`.
 
 **Goals**
 
@@ -29,17 +29,17 @@ This document specifies a .NET framework that turns a grammar written in an inte
 
 | Project | Target | Contents | Depends on |
 | --- | --- | --- | --- |
-| `ParserGen.Runtime` | net8.0 | Tokens, token buffer, token sets, event buffer, green/red tree, diagnostics, recovery helpers, attributes, the `Rule` DSL types | nothing |
-| `ParserGen.Grammar` | netstandard2.0 | Grammar IR, lowering, analysis (nullable, FIRST/FOLLOW, conflicts), regex-subset parser for first-char sets | nothing (source-linked into the generator) |
-| `ParserGen.Generator` | netstandard2.0 | `IIncrementalGenerator`: reads the internal DSL and `.grammar` files, emits lexer, parser, tree and visitor code | `ParserGen.Grammar`, Microsoft.CodeAnalysis.CSharp |
-| `ParserGen.Interpreter` | net8.0 | Runs `Rule` objects directly against a token buffer | `ParserGen.Runtime`, `ParserGen.Grammar` |
-| `ParserGen.External` | netstandard2.0 | Parser for the external `.grammar` syntax, lowering to the IR, eject to C# | `ParserGen.Grammar` |
-| `ParserGen.Tool` | net8.0 | `dotnet parsergen` CLI: `eject`, `dump-ir`, `trace` | `ParserGen.External`, `ParserGen.Interpreter` |
-| `ParserGen.Tests` | net8.0 | Unit, snapshot, differential and fuzz tests | all |
-| `ParserGen.Benchmarks` | net8.0 | BenchmarkDotNet suites for lexer back-ends and parsing | `ParserGen.Runtime`, samples |
-| `samples/Calc`, `samples/Json`, `samples/MiniC` | net8.0 | Reference grammars of growing size; MiniC exercises recovery, Pratt and lexer modes | `ParserGen.Runtime` + generator |
+| `Alegria.Runtime` | net8.0 | Tokens, token buffer, token sets, event buffer, green/red tree, diagnostics, recovery helpers, attributes, the `Rule` DSL types | nothing |
+| `Alegria.Grammar` | netstandard2.0 | Grammar IR, lowering, analysis (nullable, FIRST/FOLLOW, conflicts), regex-subset parser for first-char sets | nothing (source-linked into the generator) |
+| `Alegria.Generator` | netstandard2.0 | `IIncrementalGenerator`: reads the internal DSL and `.grammar` files, emits lexer, parser, tree and visitor code | `Alegria.Grammar`, Microsoft.CodeAnalysis.CSharp |
+| `Alegria.Interpreter` | net8.0 | Runs `Rule` objects directly against a token buffer | `Alegria.Runtime`, `Alegria.Grammar` |
+| `Alegria.External` | netstandard2.0 | Parser for the external `.grammar` syntax, lowering to the IR, eject to C# | `Alegria.Grammar` |
+| `Alegria.Tool` | net8.0 | `dotnet alegria` CLI: `eject`, `dump-ir`, `trace` | `Alegria.External`, `Alegria.Interpreter` |
+| `Alegria.Tests` | net8.0 | Unit, snapshot, differential and fuzz tests | all |
+| `Alegria.Benchmarks` | net8.0 | BenchmarkDotNet suites for lexer back-ends and parsing | `Alegria.Runtime`, samples |
+| `samples/Calc`, `samples/Json`, `samples/MiniC` | net8.0 | Reference grammars of growing size; MiniC exercises recovery, Pratt and lexer modes | `Alegria.Runtime` + generator |
 
-Packaging: one NuGet package `ParserGen` containing the runtime as a lib and the generator under `analyzers/dotnet/cs`. `ParserGen.Grammar` and `ParserGen.External` are compiled into the generator assembly (Roslyn loads no transitive dependencies for analyzers).
+Packaging: one NuGet package `Alegria` containing the runtime as a lib and the generator under `analyzers/dotnet/cs`. `Alegria.Grammar` and `Alegria.External` are compiled into the generator assembly (Roslyn loads no transitive dependencies for analyzers).
 
 The generator emits files with readable names (`CalcParser.Parser.g.cs`, `CalcLexer.Lexer.g.cs`), and samples set `EmitCompilerGeneratedFiles=true` so generated code is reviewable.
 
@@ -54,7 +54,7 @@ Data flows top to bottom. The internal DSL is the contract: external front-ends 
 
 *Diagram: Every front-end lowers into the internal DSL; one IR feeds both back-ends (layers · 2 external front-ends, 1 internal DSL, 2 back-ends, 1 runtime)*
 
-## 4. Runtime core (`ParserGen.Runtime`)
+## 4. Runtime core (`Alegria.Runtime`)
 
 The runtime is small, non-generic on the hot path, and shared by generated code, hand-written rules and the interpreter. Token and syntax kinds are `ushort` internally; generated code exposes them as the user’s enum and a generated `SyntaxKind` enum.
 
@@ -80,7 +80,7 @@ public sealed class TokenBuffer      // produced by the lexer, consumed by the p
 }
 ```
 
-**TokenSet**: a 512-bit value type (`[InlineArray(8)]` of `ulong`) with `|`, `&`, `Contains(ushort)` and `IsEmpty`. Passed as `in TokenSet`. Grammars with more than 512 token kinds get diagnostic PG0105.
+**TokenSet**: a 512-bit value type (`[InlineArray(8)]` of `ulong`) with `|`, `&`, `Contains(ushort)` and `IsEmpty`. Passed as `in TokenSet`. Grammars with more than 512 token kinds get diagnostic AL0105.
 
 **Events**
 
@@ -137,7 +137,7 @@ Tokens are declared on one enum. Every member carries exactly one kind attribute
 Modes are switched by `[PushMode("Interp")]` / `[PopMode]` on the token that enters or leaves them (e.g. `${` and `}` in string interpolation). The lexer keeps a mode stack; each token records the mode it was lexed in.
 
 ```csharp
-// ParserGen.Runtime
+// Alegria.Runtime
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class TokenAttribute<TKind>(TKind kind) : Attribute where TKind : struct, Enum
 {
@@ -147,7 +147,7 @@ public sealed class TokenAttribute<TKind>(TKind kind) : Attribute where TKind : 
 ```
 
 ```csharp
-using TokenAttribute = ParserGen.TokenAttribute<CalcToken>; // alias keeps [Token(...)] short; verify it compiles (M1)
+using TokenAttribute = Alegria.TokenAttribute<CalcToken>; // alias keeps [Token(...)] short; verify it compiles (M1)
 
 public enum CalcToken
 {
@@ -174,17 +174,18 @@ The enum must also declare members marked \[EndOfInput\] and \[ErrorToken\] (C# 
 
 ## 6. Internal DSL: rule constructs
 
-Rules are expression-bodied `static Rule` properties on a partial class marked `[Parser<TLexer>]` that derives from `Grammar<TToken>`. The generator reads them as syntax and never executes them. Any expression outside the table below is diagnostic PG0201, so the DSL is a closed, declarative subset of C#.
+Rules are expression-bodied `static Rule` properties on a partial class marked `[Parser<TLexer>]` that derives from `Grammar<TToken>`. The generator reads them as syntax and never executes them. Any expression outside the table below is diagnostic AL0201, so the DSL is a closed, declarative subset of C#.
 
 | Construct | Meaning | Generated shape |
 | --- | --- | --- |
 | `a + b` | Sequence | Statements in order |
 | `a \| b` | Ordered choice, must be LL(1)-decidable | `switch` on `Current` over FIRST sets |
-| token enum value (implicit) | Match one token | `Expect(kind, ...)` |
+| `Token(Kind)` | Match one token (a terminal); always written explicitly | `Expect(kind, ...)` |
+| `Token(Kind, "Name")` | Labelled terminal, same as `Token(Kind).As("Name")` | `Expect(kind, ...)`; property `Name` on the node wrapper |
 | `RuleName` (property reference) | Call another rule | `ParseRuleName(recovery)` |
 | `Many(a)`, `OneOrMore(a)`, `Optional(a)` | Repetition | `while` / `do-while` / `if` guarded by FIRST(a) |
 | `SeparatedBy(a, sep, allowTrailing: false)` | Lists like `a, a, a` | Loop with separator handling and recovery |
-| `a.As("Name")` | Label a child for the typed wrapper | Property `Name` on the node wrapper |
+| `a.As("Name")` | Label a child (usually a rule reference) for the typed wrapper | Property `Name` on the node wrapper |
 | `a.Label("statement")` | Human name used in “expected ...” messages | Diagnostic text |
 | `a.SyncAt(t1, t2)` | Extra recovery anchors for this rule | Added to the recovery set |
 | `Try(a)` | Speculative parse, only where LL(1) fails | `Speculate(...)` call |
@@ -195,6 +196,8 @@ Rules are expression-bodied `static Rule` properties on a partial class marked `
 | `Node("Kind", a)` | Wrap a sub-sequence in its own node without a separate rule | Inline `Start`/`Complete` |
 | `Hidden(a)` (on a rule) | Rule produces no node of its own; children attach to parent | No `Start`/`Complete` |
 | `EndOfInput` | Match the end token | `Expect(EndOfInput, ...)` |
+
+**Terminals are explicit.** There is no implicit conversion from a token kind to `Rule`: a terminal is always `Token(Kind)`, and a bare name in a rule body is a rule reference. Terminals and non-terminals are told apart at a glance, and `A | B` on two token kinds (C#'s bitwise OR of enum values, which would silently become a third kind) never compiles as a rule. Places that take token kinds directly (`Prefix`, `InfixLeft`, `SyncAt`, `External(first: ...)`) are unaffected; inside `Token(...)` a bitwise OR is still possible and is AL0204. (Decided after M5.)
 
 Each rule produces one node whose `SyntaxKind` is the property name, unless marked `Hidden`. Rule properties may reference each other recursively; left recursion is rewritten (section 7) or reported.
 
@@ -208,11 +211,11 @@ public partial class CalcParser : Grammar<CalcToken>
 {
     static Rule Program   => Many(Statement) + EndOfInput;
     static Rule Statement => Hidden(LetStmt | PrintStmt).Label("statement").SyncAt(Semi);
-    static Rule LetStmt   => Let + Ident.As("Name") + Assign + Expr.As("Value") + Semi;
-    static Rule PrintStmt => Print + Expr.As("Value") + Semi;
+    static Rule LetStmt   => Token(Let) + Token(Ident, "Name") + Token(Assign) + Expr.As("Value") + Token(Semi);
+    static Rule PrintStmt => Token(Print) + Expr.As("Value") + Token(Semi);
 
     static Rule Expr => Pratt(
-        primary: Number | Ident | Node("ParenExpr", LParen + Expr + RParen),
+        primary: Token(Number) | Token(Ident) | Node("ParenExpr", Token(LParen) + Expr + Token(RParen)),
         Prefix(Minus, power: 30),
         InfixLeft(power: 20, Star, Slash),
         InfixLeft(power: 10, Plus, Minus));
@@ -221,7 +224,7 @@ public partial class CalcParser : Grammar<CalcToken>
 
 Because `Rule` and its operators are real runtime types, executing the properties builds `Rule` object graphs that the interpreter runs (section 12). The generator and the interpreter must agree on semantics for every construct.
 
-## 7. Grammar IR and analysis (`ParserGen.Grammar`)
+## 7. Grammar IR and analysis (`Alegria.Grammar`)
 
 The IR is an immutable object model with value equality (required for incremental generator caching). It carries a value-type source location (file path plus text span, never a Roslyn Location object, which would break caching) on every element so diagnostics point at the user’s C# or `.grammar` text.
 
@@ -265,7 +268,7 @@ The generator emits a `Lex(string source) : TokenBuffer` method plus a private `
 
 **First-char sets.** Computed in the generator by a small parser for a regex subset: literals, escapes, `[...]` classes, `.`, groups, alternation and quantifiers. The set is only a prefilter, the regex still decides the match, so over-approximation is always safe: any construct the subset parser does not understand (lookarounds, `\p{...}`, backreferences, inline options) widens the set to “any char” and the token is tried in the `default` branch. `[Token(First = "...")]` overrides the computed set. Non-ASCII first chars go to the `default` branch.
 
-**Errors.** If no candidate matches, the lexer consumes a run of chars until the next char that can start any token in the current mode (a generated `SearchValues<char>` of all first chars), emits one `Error` token over the run, and reports one PG1001 diagnostic for it.
+**Errors.** If no candidate matches, the lexer consumes a run of chars until the next char that can start any token in the current mode (a generated `SearchValues<char>` of all first chars), emits one `Error` token over the run, and reports one AL1001 diagnostic for it.
 
 **Example of generated code**
 
@@ -371,19 +374,24 @@ The snippet shows shape, not final names; follow the lowering table.
 
 Recovery is driven entirely by sets computed in analysis, so a grammar gets reasonable recovery with no extra work and can tune it with `Label` and `SyncAt`. The interpreter must implement exactly the same strategy.
 
-**`Expect(kind, recovery)` when the current token is not `kind`**
+**`Expect(kind, recovery, next)` when the current token is not `kind`**
 
-1. **Single-token deletion**: if `Peek(1) == kind`, wrap the current token in an `Error` node, report “unexpected X”, then bump `kind`.
-2. **Single-token insertion**: else if the current token is in the set expected *after* `kind` (passed in `recovery`), report “expected kind”, emit a zero-width Missing token, continue without consuming.
-3. **Otherwise**: report, emit Missing, and return; the enclosing rule’s next `Expect` or loop will resynchronise.
+`next` is what can come right after `kind` in the same sequence (the FIRST sets of the remaining items); generated code passes it for every token in a sequence.
+
+1. **Single-token deletion**: if `Peek(1) == kind`, wrap the current token in an `Error` node, report “unexpected X”, then bump `kind`. Two exceptions, where the current token is more likely to be right and `kind` missing: the current token is in `next` and `Peek(2)` is not (`fn (a: int)` misses a name, the `(` is not extra; `let x x = 1` still deletes the second `x`), or the current token is a closing bracket that is in `recovery` (`{ 1 };` closes the block at `}`).
+2. **Single-token insertion**: otherwise report “expected kind, found X”, emit a zero-width Missing token and continue without consuming; the enclosing rule’s next `Expect` or loop resynchronises. When a line break separates the current token from the previous one, the diagnostic points at the end of the previous line, where the token belongs (`let x = 1⏎let y` reports the missing `;` after `1`).
 
 **Choice `default` branch and failed rule starts**: skip tokens into an `Error` node until the current token is in `recovery` (the union of FOLLOW sets and `SyncAt` tokens of all active rules) or is `EndOfInput`, then return. Skipping never passes a token in `recovery`, so outer rules always get a chance to continue.
+
+**Pratt operands**: when no operand starts at the current token, report, then skip until `recovery` or an operand start; if an operand follows the garbage it is parsed as the operand (`1 + * 2` keeps `2` as the right-hand side).
+
+**Separated lists**: when an element starts where the list could not end (the token is not in the list’s FOLLOW set), the separator is missing: report it, emit a Missing separator and continue the list (`f(1 2)`, `[1 2]`). The wider recovery set is not consulted, because an element start is usually also a statement start somewhere.
 
 **Balanced skipping**: when skipping, bracket pairs declared on the lexer (`[Brackets("(", ")")]`, `{}`, `[]`) are skipped as units, so an error inside a block does not resynchronise on the block’s inner `;`.
 
 **Cascade suppression**: after a diagnostic, further diagnostics are suppressed until at least 3 tokens have been consumed by successful `Expect`/`Bump` calls. Suppressed errors still produce Missing/Error nodes.
 
-**Messages**: “expected A, B or C, found D”, where A..C are labels when the expected set contains a labelled rule’s FIRST set, otherwise token display names (`Literal` text, keyword text, or the member name for patterns). More than 5 alternatives collapse to the innermost rule label.
+**Messages**: “expected A, B or C, found D”. A rule with a `Label` that cannot start reports its label (“expected statement”). Otherwise the alternatives are token display names (`Literal` text, keyword text, or the member name for patterns); more than 5 alternatives collapse to the innermost rule label.
 
 **Invariants (tested)**: the parser terminates on every input; it consumes all tokens; the concatenated text of the tree equals the source (lossless, Missing tokens are zero-width); every Error node and Missing token is matched by a diagnostic unless suppressed.
 
@@ -410,9 +418,9 @@ Wrappers never throw: a missing child returns `null` or a Missing token. `Syntax
 - `abstract class CalcSyntaxWalker` (void, depth-first) for analyses.
 - `class CalcSyntaxRewriter` returning new red trees that share unchanged green subtrees, for refactorings and formatting.
 
-**Debugging aids (runtime)**: `SyntaxNode.Dump()` prints an indented tree with spans and trivia; `EventBuffer.Dump()` prints the linear event log; `OnEnter`/`OnExit` implementations can record a trace consumed by `dotnet parsergen trace`.
+**Debugging aids (runtime)**: `SyntaxNode.Dump()` prints an indented tree with spans and trivia; `EventBuffer.Dump()` prints the linear event log; `OnEnter`/`OnExit` implementations can record a trace consumed by `dotnet alegria trace`.
 
-## 12. Interpreter (`ParserGen.Interpreter`)
+## 12. Interpreter (`Alegria.Interpreter`)
 
 The interpreter runs a grammar without code generation. It exists for unit tests, a grammar REPL, and differential testing; it is not a production path and is allowed to be slower.
 
@@ -421,7 +429,7 @@ The interpreter runs a grammar without code generation. It exists for unit tests
 - **Parser**: a `ParserBase` subclass that walks IR nodes recursively, using the same decision sets, recovery sets and `ParserBase` API as generated code.
 - **Contract**: for any grammar and input, interpreter and generated parser produce identical token buffers, identical event streams and identical diagnostics. Any divergence is a bug in one of them.
 
-## 13. External DSL front-end (`ParserGen.External`)
+## 13. External DSL front-end (`Alegria.External`)
 
 The external syntax is a thin textual spelling of the internal DSL (D1). It adds no semantics: every construct maps 1:1 to a row of the table in section 6.
 
@@ -451,41 +459,47 @@ Expr      = pratt {
 ```
 
 - **Input**: `*.grammar` files registered as `AdditionalFiles`. The generator emits the token enum, lexer class and parser class as partial classes in the declared namespace, so users can add hand-written rules in their own partial file.
-- **Regex patterns**: the generator cannot emit `[GeneratedRegex]` (no generator chaining), so external grammars use `static readonly Regex` fields built with `RegexOptions.Compiled`. For fully source-generated regexes, `dotnet parsergen eject Calc.grammar` writes the equivalent internal-DSL C# files, after which the `.grammar` file is removed from the build.
-- **Bootstrap**: in v1 the external parser is hand-written recursive descent inside the generator, because the generator (netstandard2.0) cannot reference the net8.0 runtime. A test additionally writes the external syntax as an internal-DSL grammar in ParserGen.Tests and checks both parsers agree on all sample grammars; true self-hosting is deferred.
+- **Regex patterns**: the generator cannot emit `[GeneratedRegex]` (no generator chaining), so external grammars use `static readonly Regex` fields built with `RegexOptions.Compiled`. For fully source-generated regexes, `dotnet alegria eject Calc.grammar` writes the equivalent internal-DSL C# files, after which the `.grammar` file is removed from the build.
+- **Bootstrap**: in v1 the external parser is hand-written recursive descent inside the generator, because the generator (netstandard2.0) cannot reference the net8.0 runtime. A test additionally writes the external syntax as an internal-DSL grammar in Alegria.Tests and checks both parsers agree on all sample grammars; true self-hosting is deferred.
 - **Diagnostics** from the external parser carry `.grammar` file locations and use the same ids as the internal DSL where the problem is the same.
 
 ## 14. Diagnostics catalogue
 
-Ids are stable and documented. Ranges: PG01xx lexer declarations, PG02xx DSL syntax, PG03xx grammar analysis, PG04xx external DSL, PG1xxx runtime (reported in `SyntaxTree.Diagnostics`, not by the compiler). The agent may add ids within a range; it must not renumber.
+Ids are stable and documented. Ranges: AL01xx lexer declarations, AL02xx DSL syntax, AL03xx grammar analysis, AL04xx external DSL, AL1xxx runtime (reported in `SyntaxTree.Diagnostics`, not by the compiler). The agent may add ids within a range; it must not renumber.
 
 | Id | Severity | Condition |
 | --- | --- | --- |
-| PG0101 | Error | `[Pattern]`/`[Trivia]` member has no `[Token]` regex method, or has more than one |
-| PG0102 | Error | `[Token]` method points at a literal, keyword or external member |
-| PG0103 | Error | `[Token<T>]` uses a different enum than `[Lexer<T>]` |
-| PG0104 | Error | Enum member has no kind attribute, or more than one |
-| PG0105 | Error | More than 512 token kinds |
-| PG0106 | Error | Regex pattern does not start with `\G` |
-| PG0107 | Error | Duplicate literal or keyword text in the same mode |
-| PG0108 | Error | Zero or several `Keywords = true` tokens while keywords exist, or a keyword that its pattern does not match |
-| PG0109 | Error | Missing `[EndOfInput]` or `[ErrorToken]` member |
-| PG0110 | Warning | First-char set fell back to “any char”; suggests `First = ...` |
-| PG0201 | Error | Unsupported expression in a rule body (with the offending syntax) |
-| PG0202 | Error | Rule property is not `static`, not expression-bodied, or not of type `Rule` |
-| PG0203 | Error | `External(...)` rule without a matching hand-written `Parse<Name>` method, or the reverse |
-| PG0301 | Error | Reference to an unknown rule or token |
-| PG0302 | Warning | Unreachable rule |
-| PG0303 | Error | Indirect left recursion (suggests `Pratt`) |
-| PG0304 | Error | LL(1) conflict: rule, branches and overlapping tokens (suggests `Try`) |
-| PG0305 | Error | Nullable body inside `Many`/`OneOrMore` (would loop forever) |
-| PG0306 | Error | Pratt operator conflicts (token both prefix and primary start, duplicate infix) |
-| PG0307 | Error | Same label with incompatible types in one rule |
-| PG04xx | Error | External DSL syntax errors (one id per distinct error) |
-| PG1001 | Error | Unrecognised characters (one per run) |
-| PG1002 | Error | Expected X, found Y |
-| PG1003 | Error | Unexpected token (single-token deletion) |
-| PG1004 | Error | Unterminated construct reported by an `[External]` token |
+| AL0101 | Error | `[Pattern]`/`[Trivia]` member has no `[Token]` regex method, or has more than one |
+| AL0102 | Error | `[Token]` method points at a literal, keyword or external member |
+| AL0103 | Error | `[Token<T>]` uses a different enum than `[Lexer<T>]` |
+| AL0104 | Error | Enum member has no kind attribute, or more than one |
+| AL0105 | Error | More than 512 token kinds |
+| AL0106 | Error | Regex pattern does not start with `\G` |
+| AL0107 | Error | Duplicate literal or keyword text in the same mode |
+| AL0108 | Error | Zero or several `Keywords = true` tokens while keywords exist, or a keyword that its pattern does not match |
+| AL0109 | Error | Missing `[EndOfInput]` or `[ErrorToken]` member |
+| AL0110 | Warning | First-char set fell back to “any char”; suggests `First = ...` |
+| AL0111 | Error | Lexer or parser is not a top-level, non-generic partial class (added in M5) |
+| AL0112 | Error | `[Brackets]` names text that is no literal token (added in M5) |
+| AL0113 | Error | `[External]` token without its `Lex<Name>` method (added in M5) |
+| AL0201 | Error | Unsupported expression in a rule body (with the offending syntax) |
+| AL0202 | Error | Rule property is not `static`, not expression-bodied, or not of type `Rule` |
+| AL0203 | Error | `External(...)` rule without a matching hand-written `Parse<Name>` method, or the reverse |
+| AL0204 | Error | Bitwise OR of two token kinds, e.g. `Token(A \| B)` (added in M5) |
+| AL0205 | Error | Parser's `Grammar<T>` and its lexer's `[Lexer<T>]` use different token enums (added in M5) |
+| AL0301 | Error | Reference to an unknown rule or token |
+| AL0302 | Warning | Unreachable rule |
+| AL0303 | Error | Indirect left recursion (suggests `Pratt`) |
+| AL0304 | Error | LL(1) conflict: rule, branches and overlapping tokens (suggests `Try`) |
+| AL0305 | Error | Nullable body inside `Many`/`OneOrMore` (would loop forever) |
+| AL0306 | Error | Pratt operator conflicts (token both prefix and primary start, duplicate infix) |
+| AL0307 | Error | Same label with incompatible types in one rule |
+| AL0308 | Error | Left recursion that cannot be rewritten (added in M3) |
+| AL04xx | Error | External DSL syntax errors (one id per distinct error) |
+| AL1001 | Error | Unrecognised characters (one per run) |
+| AL1002 | Error | Expected X, found Y |
+| AL1003 | Error | Unexpected token (single-token deletion) |
+| AL1004 | Error | Unterminated construct reported by an `[External]` token |
 
 ## 15. Milestones and acceptance criteria
 
@@ -493,16 +507,17 @@ Build inside-out. Each milestone ends with green tests and is usable on its own;
 
 | # | Deliverable | Done when |
 | --- | --- | --- |
-| M1 | Solution skeleton, `ParserGen.Runtime` core types (section 4), attributes, `Rule` DSL types | Builds on .NET 8; a hand-written Calc lexer and parser using only `ParserBase` parse the Calc samples to a lossless tree; the `using TokenAttribute = ...<CalcToken>` alias is confirmed to compile (if not, document the fallback `[Token<CalcToken>(...)]`) |
+| M1 | Solution skeleton, `Alegria.Runtime` core types (section 4), attributes, `Rule` DSL types | Builds on .NET 8; a hand-written Calc lexer and parser using only `ParserBase` parse the Calc samples to a lossless tree; the `using TokenAttribute = ...<CalcToken>` alias is confirmed to compile (if not, document the fallback `[Token<CalcToken>(...)]`) |
 | M2 | Grammar IR, runtime lowering from `Rule` objects, interpreter (section 12) | Interpreter parses Calc and Json samples with output identical to M1’s hand-written Calc parser |
-| M3 | Analysis passes (section 7) and PG03xx diagnostics | Unit tests cover each analysis pass on small grammars, including every PG03xx id with a positive and a negative case |
+| M3 | Analysis passes (section 7) and AL03xx diagnostics | Unit tests cover each analysis pass on small grammars, including every AL03xx id with a positive and a negative case |
 | M4 | Lexer benchmark spike | BenchmarkDotNet compares (a) one alternation regex with group checks, (b) first-char switch + per-token `ValueMatch`, on a 1 MB MiniC-like input. Result recorded in `docs/benchmarks.md`; (b) is the default unless (a) is clearly faster |
-| M5 | Source generator: front-end for the internal DSL, lexer emission (section 8), PG01xx/PG02xx | Generated Calc and Json lexers produce token buffers identical to the interpreter’s; generator tests verify incremental caching (second run with unrelated edit hits the cache) |
+| M5 | Source generator: front-end for the internal DSL, lexer emission (section 8), AL01xx/AL02xx | Generated Calc and Json lexers produce token buffers identical to the interpreter’s; generator tests verify incremental caching (second run with unrelated edit hits the cache) |
 | M6 | Parser emission (section 9) and tree builder | Generated Calc, Json parsers pass differential tests against the interpreter; snapshot tests of generated source are reviewed and checked in |
 | M7 | Error recovery (section 10) in runtime, interpreter and generator | MiniC sample with a corpus of at least 50 broken inputs: all invariants hold, diagnostics snapshots reviewed, generated and interpreted output identical |
 | M8 | Typed wrappers, visitor, walker, rewriter (section 11) | Calc evaluator implemented as a visitor in the sample; rewriter test proves unchanged subtrees are shared |
-| M9 | External DSL front-end, `eject`, `dotnet parsergen` tool (section 13) | Calc, Json, MiniC written as `.grammar` produce the same IR as their C# versions; `eject` output compiles and round-trips |
+| M9 | External DSL front-end, `eject`, `dotnet alegria` tool (section 13) | Calc, Json, MiniC written as `.grammar` produce the same IR as their C# versions; `eject` output compiles and round-trips |
 | M10 | Packaging and docs | Single NuGet package works in a fresh console project; README walks through the Calc sample |
+| M11 (optional) | Pull-based event reader over `EventBuffer` | A forward-only reader in the style of `Utf8JsonReader`/`XmlReader` (`Read()`, `Kind`, `NodeKind`/`TokenKind`, `Depth`, `Text`, `Skip()` past the current node) replays the event stream without building a tree, resolving `Precede` forward-parents on the fly. Json sample: a reader-based value extractor gives the same results as the tree-based one; broken inputs surface error events in order; a benchmark shows the reader allocates less than tree building. Not required by any other milestone; can be done any time after M6 |
 
 ## 16. Testing strategy
 

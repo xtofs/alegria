@@ -1,0 +1,5 @@
+  1 | return 1;
+    | ^^^^^^ AL1002: expected declaration, found 'return'
+  2 | fn main() { }
+--- recovery
+error node [0..9): "return 1;"

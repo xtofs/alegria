@@ -1,0 +1,24 @@
+{
+  "profiles": {
+    "Json: nested.json": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/valid/nested.json",
+      "workingDirectory": "."
+    },
+    "Json: broken/missing-comma.json": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/broken/missing-comma.json",
+      "workingDirectory": "."
+    },
+    "Json: grammar IR": {
+      "commandName": "Project",
+      "commandLineArgs": "--ir",
+      "workingDirectory": "."
+    },
+    "Json: events of missing-comma.json": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/broken/missing-comma.json --events",
+      "workingDirectory": "."
+    }
+  }
+}

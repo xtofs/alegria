@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Alegria.Runtime/Alegria.Runtime.csproj" />
+    <Project Path="src/Alegria.Grammar/Alegria.Grammar.csproj" />
+    <Project Path="src/Alegria.Generator/Alegria.Generator.csproj" />
+    <Project Path="src/Alegria.Interpreter/Alegria.Interpreter.csproj" />
+    <Project Path="src/Alegria.External/Alegria.External.csproj" />
+    <Project Path="src/Alegria.Tool/Alegria.Tool.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Calc/Calc.csproj" />
+    <Project Path="samples/Json/Json.csproj" />
+    <Project Path="samples/MiniC/MiniC.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Alegria.Benchmarks/Alegria.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Alegria.Tests/Alegria.Tests.csproj" />
+  </Folder>
+</Solution>

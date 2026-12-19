@@ -1,0 +1,17 @@
+Document [0..11)
+├─ Array [0..9)
+│  ├─ LBracket [0..1) "["
+│  ├─ Number [1..2) "1"
+│  ├─ Comma [2..3) ","
+│  ├─ Array [3..9)
+│  │  ├─ LBracket [4..5) "["  trivia: Whitespace "␠"
+│  │  ├─ Number [5..6) "2"
+│  │  ├─ Comma [6..7) ","
+│  │  ├─ Number [8..9) "3"  trivia: Whitespace "␠"
+│  │  └─ RBracket [9..9) missing
+│  └─ RBracket [9..9) missing
+├─ Error [9..10)
+│  └─ RBrace [9..10) "}"
+└─ EndOfInput [11..11) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1002 [9..10): expected ']', found '}'

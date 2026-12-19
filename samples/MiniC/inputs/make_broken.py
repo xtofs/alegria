@@ -1,0 +1,68 @@
+# Writes the broken MiniC corpus (inputs/broken/*.mc). The files are checked in; this script
+# only documents how they were made. Run from samples/MiniC/inputs: python3 make_broken.py
+import os
+
+CASES = {
+    "missing-semicolon": "fn main() {\n    let x = 1\n    let y = 2;\n}\n",
+    "missing-semicolon-before-brace": "fn main() {\n    print(1)\n}\n",
+    "missing-close-paren": "fn main() {\n    print(1 + (2 * 3);\n}\n",
+    "missing-open-paren": "fn main() {\n    if x < 1) { return; }\n}\n",
+    "missing-close-brace": "fn main() {\n    let x = 1;\n\nfn other() {\n    return;\n}\n",
+    "extra-close-brace": "fn main() {\n    let x = 1;\n}}\nfn other() { }\n",
+    "missing-fn-name": "fn (a: int) { return a; }\n",
+    "missing-param-type": "fn f(a:, b: int) { }\n",
+    "missing-param-colon": "fn f(a int) { }\n",
+    "missing-comma-params": "fn f(a: int b: int) { }\n",
+    "trailing-comma-params": "fn f(a: int,) { }\n",
+    "bad-return-type": "fn f() -> 42 { }\n",
+    "missing-arrow-type": "fn f() -> { return 1; }\n",
+    "missing-body": "fn f()\nfn g() { }\n",
+    "struct-missing-semicolon": "struct P {\n    x: int\n    y: int;\n}\n",
+    "struct-missing-name": "struct { x: int; }\n",
+    "struct-bad-field": "struct P {\n    x: int;\n    42;\n    y: bool;\n}\n",
+    "struct-unclosed": "struct P {\n    x: int;\nfn main() { }\n",
+    "let-missing-name": "fn main() {\n    let = 1;\n}\n",
+    "let-missing-value": "fn main() {\n    let x = ;\n    let y = 2;\n}\n",
+    "let-missing-assign": "fn main() {\n    let x 1;\n}\n",
+    "let-bad-type": "fn main() {\n    let x: = 1;\n}\n",
+    "toplevel-garbage": "fn main() { }\n42 + 1;\nfn other() { }\n",
+    "toplevel-statement": "return 1;\nfn main() { }\n",
+    "stray-operator": "fn main() {\n    let x = 1 + * 2;\n}\n",
+    "dangling-operator": "fn main() {\n    let x = 1 +;\n}\n",
+    "double-operator": "fn main() {\n    x = a == == b;\n}\n",
+    "unclosed-call": "fn main() {\n    f(1, 2;\n    g();\n}\n",
+    "call-missing-arg": "fn main() {\n    f(1, , 3);\n}\n",
+    "call-missing-comma": "fn main() {\n    f(1 2 3);\n}\n",
+    "member-missing-name": "fn main() {\n    a.;\n    b.c;\n}\n",
+    "if-missing-condition": "fn main() {\n    if () { }\n}\n",
+    "if-missing-block": "fn main() {\n    if (x) return;\n}\n",
+    "if-missing-paren-and-block": "fn main() {\n    if x return;\n    y();\n}\n",
+    "else-without-if": "fn main() {\n    else { x(); }\n}\n",
+    "else-missing-block": "fn main() {\n    if (x) { } else\n}\n",
+    "while-missing-condition": "fn main() {\n    while { }\n}\n",
+    "while-unclosed": "fn main() {\n    while (x < 1 {\n        x = x + 1;\n    }\n}\n",
+    "return-garbage": "fn main() {\n    return return;\n}\n",
+    "block-in-expression": "fn main() {\n    let x = { 1 };\n}\n",
+    "unterminated-string": "fn main() {\n    print(\"hello);\n    print(2);\n}\n",
+    "unterminated-interpolation": "fn main() {\n    print(\"a ${b\");\n    c();\n}\n",
+    "empty-interpolation": "fn main() {\n    print(\"a ${} b\");\n}\n",
+    "bad-escape-end": "fn main() {\n    print(\"a\\\n    x();\n}\n",
+    "unknown-characters": "fn main() {\n    let x = 1 @ 2;\n    let y = #;\n}\n",
+    "unknown-at-toplevel": "@@@\nfn main() { }\n",
+    "unterminated-block-comment": "fn main() {\n    /* never closed\n    let x = 1;\n}\n",
+    "keyword-as-name": "fn if() { }\nlet while = 1;\n",
+    "missing-everything": "fn\n",
+    "only-open-brace": "{\n",
+    "nested-missing": "fn main() {\n    if (a) {\n        while (b) {\n            f(1 + ;\n        }\n    }\n    g();\n}\n",
+    "assignment-to-nothing": "fn main() {\n    = 1;\n}\n",
+    "repeated-errors": "fn main() {\n    let a = ;\n    let b = ;\n    let c = ;\n    let d = 1;\n}\n",
+    "mixed-statements": "fn main() {\n    let x = 1\n    if (x) { y() }\n    while (x) { x = x - 1 }\n}\n",
+    "number-then-ident": "fn main() {\n    let x = 12abc;\n}\n",
+    "parens-unbalanced": "fn main() {\n    let x = ((1 + 2);\n    let y = (1 + 2));\n}\n",
+}
+
+os.makedirs("broken", exist_ok=True)
+for name, text in CASES.items():
+    with open(os.path.join("broken", name + ".mc"), "w", newline="\n") as f:
+        f.write(text)
+print(len(CASES), "files")

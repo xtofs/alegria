@@ -1,0 +1,180 @@
+Program [0..321)
+├─ FnDecl [0..162)
+│  ├─ Fn [0..2) "fn"
+│  ├─ Ident [3..6) "fib"  trivia: Whitespace "␠"
+│  ├─ LParen [6..7) "("
+│  ├─ ParamList [7..13)
+│  │  └─ Param [7..13)
+│  │     ├─ Ident [7..8) "n"
+│  │     ├─ Colon [8..9) ":"
+│  │     └─ IntType [10..13) "int"  trivia: Whitespace "␠"
+│  ├─ RParen [13..14) ")"
+│  ├─ Arrow [15..17) "->"  trivia: Whitespace "␠"
+│  ├─ IntType [18..21) "int"  trivia: Whitespace "␠"
+│  └─ Block [21..162)
+│     ├─ LBrace [22..23) "{"  trivia: Whitespace "␠"
+│     ├─ IfStmt [23..160)
+│     │  ├─ If [28..30) "if"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ LParen [31..32) "("  trivia: Whitespace "␠"
+│     │  ├─ BinaryExpr [32..37)
+│     │  │  ├─ PrimaryExpr [32..33)
+│     │  │  │  └─ Access [32..33)
+│     │  │  │     └─ Ident [32..33) "n"
+│     │  │  ├─ Lt [34..35) "<"  trivia: Whitespace "␠"
+│     │  │  └─ PrimaryExpr [35..37)
+│     │  │     └─ Number [36..37) "2"  trivia: Whitespace "␠"
+│     │  ├─ RParen [37..38) ")"
+│     │  ├─ Block [38..64)
+│     │  │  ├─ LBrace [39..40) "{"  trivia: Whitespace "␠"
+│     │  │  ├─ ReturnStmt [40..58)
+│     │  │  │  ├─ Return [49..55) "return"  trivia: Whitespace "␊␠␠␠␠␠␠␠␠"
+│     │  │  │  ├─ PrimaryExpr [55..57)
+│     │  │  │  │  └─ Access [55..57)
+│     │  │  │  │     └─ Ident [56..57) "n"  trivia: Whitespace "␠"
+│     │  │  │  └─ Semi [57..58) ";"
+│     │  │  └─ RBrace [63..64) "}"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ Else [65..69) "else"  trivia: Whitespace "␠"
+│     │  └─ IfStmt [69..160)
+│     │     ├─ If [70..72) "if"  trivia: Whitespace "␠"
+│     │     ├─ LParen [73..74) "("  trivia: Whitespace "␠"
+│     │     ├─ BinaryExpr [74..80)
+│     │     │  ├─ PrimaryExpr [74..75)
+│     │     │  │  └─ Access [74..75)
+│     │     │  │     └─ Ident [74..75) "n"
+│     │     │  ├─ EqEq [76..78) "=="  trivia: Whitespace "␠"
+│     │     │  └─ PrimaryExpr [78..80)
+│     │     │     └─ Number [79..80) "2"  trivia: Whitespace "␠"
+│     │     ├─ RParen [80..81) ")"
+│     │     ├─ Block [81..107)
+│     │     │  ├─ LBrace [82..83) "{"  trivia: Whitespace "␠"
+│     │     │  ├─ ReturnStmt [83..101)
+│     │     │  │  ├─ Return [92..98) "return"  trivia: Whitespace "␊␠␠␠␠␠␠␠␠"
+│     │     │  │  ├─ PrimaryExpr [98..100)
+│     │     │  │  │  └─ Number [99..100) "1"  trivia: Whitespace "␠"
+│     │     │  │  └─ Semi [100..101) ";"
+│     │     │  └─ RBrace [106..107) "}"  trivia: Whitespace "␊␠␠␠␠"
+│     │     ├─ Else [108..112) "else"  trivia: Whitespace "␠"
+│     │     └─ Block [112..160)
+│     │        ├─ LBrace [113..114) "{"  trivia: Whitespace "␠"
+│     │        ├─ ReturnStmt [114..154)
+│     │        │  ├─ Return [123..129) "return"  trivia: Whitespace "␊␠␠␠␠␠␠␠␠"
+│     │        │  ├─ BinaryExpr [129..153)
+│     │        │  │  ├─ PrimaryExpr [129..140)
+│     │        │  │  │  └─ Access [129..140)
+│     │        │  │  │     ├─ Access [129..133)
+│     │        │  │  │     │  └─ Ident [130..133) "fib"  trivia: Whitespace "␠"
+│     │        │  │  │     ├─ LParen [133..134) "("
+│     │        │  │  │     ├─ ArgList [134..139)
+│     │        │  │  │     │  └─ BinaryExpr [134..139)
+│     │        │  │  │     │     ├─ PrimaryExpr [134..135)
+│     │        │  │  │     │     │  └─ Access [134..135)
+│     │        │  │  │     │     │     └─ Ident [134..135) "n"
+│     │        │  │  │     │     ├─ Minus [136..137) "-"  trivia: Whitespace "␠"
+│     │        │  │  │     │     └─ PrimaryExpr [137..139)
+│     │        │  │  │     │        └─ Number [138..139) "1"  trivia: Whitespace "␠"
+│     │        │  │  │     └─ RParen [139..140) ")"
+│     │        │  │  ├─ Plus [141..142) "+"  trivia: Whitespace "␠"
+│     │        │  │  └─ PrimaryExpr [142..153)
+│     │        │  │     └─ Access [142..153)
+│     │        │  │        ├─ Access [142..146)
+│     │        │  │        │  └─ Ident [143..146) "fib"  trivia: Whitespace "␠"
+│     │        │  │        ├─ LParen [146..147) "("
+│     │        │  │        ├─ ArgList [147..152)
+│     │        │  │        │  └─ BinaryExpr [147..152)
+│     │        │  │        │     ├─ PrimaryExpr [147..148)
+│     │        │  │        │     │  └─ Access [147..148)
+│     │        │  │        │     │     └─ Ident [147..148) "n"
+│     │        │  │        │     ├─ Minus [149..150) "-"  trivia: Whitespace "␠"
+│     │        │  │        │     └─ PrimaryExpr [150..152)
+│     │        │  │        │        └─ Number [151..152) "2"  trivia: Whitespace "␠"
+│     │        │  │        └─ RParen [152..153) ")"
+│     │        │  └─ Semi [153..154) ";"
+│     │        └─ RBrace [159..160) "}"  trivia: Whitespace "␊␠␠␠␠"
+│     └─ RBrace [161..162) "}"  trivia: Whitespace "␊"
+├─ FnDecl [162..320)
+│  ├─ Fn [164..166) "fn"  trivia: Whitespace "␊␊"
+│  ├─ Ident [167..172) "count"  trivia: Whitespace "␠"
+│  ├─ LParen [172..173) "("
+│  ├─ ParamList [173..183)
+│  │  └─ Param [173..183)
+│  │     ├─ Ident [173..178) "limit"
+│  │     ├─ Colon [178..179) ":"
+│  │     └─ IntType [180..183) "int"  trivia: Whitespace "␠"
+│  ├─ RParen [183..184) ")"
+│  └─ Block [184..320)
+│     ├─ LBrace [185..186) "{"  trivia: Whitespace "␠"
+│     ├─ VarDecl [186..201)
+│     │  ├─ Let [191..194) "let"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ Ident [195..196) "i"  trivia: Whitespace "␠"
+│     │  ├─ Assign [197..198) "="  trivia: Whitespace "␠"
+│     │  ├─ PrimaryExpr [198..200)
+│     │  │  └─ Number [199..200) "0"  trivia: Whitespace "␠"
+│     │  └─ Semi [200..201) ";"
+│     ├─ WhileStmt [201..306)
+│     │  ├─ While [206..211) "while"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ LParen [212..213) "("  trivia: Whitespace "␠"
+│     │  ├─ BinaryExpr [213..234)
+│     │  │  ├─ BinaryExpr [213..222)
+│     │  │  │  ├─ PrimaryExpr [213..214)
+│     │  │  │  │  └─ Access [213..214)
+│     │  │  │  │     └─ Ident [213..214) "i"
+│     │  │  │  ├─ Lt [215..216) "<"  trivia: Whitespace "␠"
+│     │  │  │  └─ PrimaryExpr [216..222)
+│     │  │  │     └─ Access [216..222)
+│     │  │  │        └─ Ident [217..222) "limit"  trivia: Whitespace "␠"
+│     │  │  ├─ AndAnd [223..225) "&&"  trivia: Whitespace "␠"
+│     │  │  └─ PrefixExpr [225..234)
+│     │  │     ├─ Bang [226..227) "!"  trivia: Whitespace "␠"
+│     │  │     └─ PrimaryExpr [227..234)
+│     │  │        └─ Access [227..234)
+│     │  │           ├─ Access [227..231)
+│     │  │           │  └─ Ident [227..231) "done"
+│     │  │           ├─ LParen [231..232) "("
+│     │  │           ├─ ArgList [232..233)
+│     │  │           │  └─ PrimaryExpr [232..233)
+│     │  │           │     └─ Access [232..233)
+│     │  │           │        └─ Ident [232..233) "i"
+│     │  │           └─ RParen [233..234) ")"
+│     │  ├─ RParen [234..235) ")"
+│     │  └─ Block [235..306)
+│     │     ├─ LBrace [236..237) "{"  trivia: Whitespace "␠"
+│     │     ├─ ExprStmt [237..256)
+│     │     │  ├─ BinaryExpr [237..255)
+│     │     │  │  ├─ PrimaryExpr [237..247)
+│     │     │  │  │  └─ Access [237..247)
+│     │     │  │  │     └─ Ident [246..247) "i"  trivia: Whitespace "␊␠␠␠␠␠␠␠␠"
+│     │     │  │  ├─ Assign [248..249) "="  trivia: Whitespace "␠"
+│     │     │  │  └─ BinaryExpr [249..255)
+│     │     │  │     ├─ PrimaryExpr [249..251)
+│     │     │  │     │  └─ Access [249..251)
+│     │     │  │     │     └─ Ident [250..251) "i"  trivia: Whitespace "␠"
+│     │     │  │     ├─ Plus [252..253) "+"  trivia: Whitespace "␠"
+│     │     │  │     └─ PrimaryExpr [253..255)
+│     │     │  │        └─ Number [254..255) "1"  trivia: Whitespace "␠"
+│     │     │  └─ Semi [255..256) ";"
+│     │     ├─ Block [256..300)
+│     │     │  ├─ LBrace [265..266) "{"  trivia: Whitespace "␊␠␠␠␠␠␠␠␠"
+│     │     │  ├─ ExprStmt [266..290)
+│     │     │  │  ├─ PrimaryExpr [266..289)
+│     │     │  │  │  └─ Access [266..289)
+│     │     │  │  │     ├─ Access [266..282)
+│     │     │  │  │     │  └─ Ident [279..282) "log"  trivia: Whitespace "␊␠␠␠␠␠␠␠␠␠␠␠␠"
+│     │     │  │  │     ├─ LParen [282..283) "("
+│     │     │  │  │     ├─ ArgList [283..288)
+│     │     │  │  │     │  └─ BinaryExpr [283..288)
+│     │     │  │  │     │     ├─ PrimaryExpr [283..284)
+│     │     │  │  │     │     │  └─ Access [283..284)
+│     │     │  │  │     │     │     └─ Ident [283..284) "i"
+│     │     │  │  │     │     ├─ Percent [285..286) "%"  trivia: Whitespace "␠"
+│     │     │  │  │     │     └─ PrimaryExpr [286..288)
+│     │     │  │  │     │        └─ Number [287..288) "3"  trivia: Whitespace "␠"
+│     │     │  │  │     └─ RParen [288..289) ")"
+│     │     │  │  └─ Semi [289..290) ";"
+│     │     │  └─ RBrace [299..300) "}"  trivia: Whitespace "␊␠␠␠␠␠␠␠␠"
+│     │     └─ RBrace [305..306) "}"  trivia: Whitespace "␊␠␠␠␠"
+│     ├─ ReturnStmt [306..318)
+│     │  ├─ Return [311..317) "return"  trivia: Whitespace "␊␠␠␠␠"
+│     │  └─ Semi [317..318) ";"
+│     └─ RBrace [319..320) "}"  trivia: Whitespace "␊"
+└─ EndOfInput [321..321) ""  trivia: Whitespace "␊"
+--- diagnostics

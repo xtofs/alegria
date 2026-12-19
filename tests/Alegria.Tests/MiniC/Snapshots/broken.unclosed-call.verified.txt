@@ -1,0 +1,7 @@
+  1 | fn main() {
+  2 |     f(1, 2;
+    |           ^ AL1002: expected ')', found ';'
+  3 |     g();
+  4 | }
+--- recovery
+missing RParen at 22 in Access

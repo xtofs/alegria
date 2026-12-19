@@ -1,0 +1,10 @@
+  1 | fn main() {
+  2 |     let x = 1 @ 2;
+    |               ^ AL1001: unrecognised characters '@'
+  3 |     let y = #;
+    |             ^ AL1001: unrecognised characters '#'
+  4 | }
+--- recovery
+error node [26..27): " @"
+error node [43..44): " #"
+missing Semi at 25 in VarDecl

@@ -1,0 +1,11 @@
+Document [0..8)
+├─ Array [0..7)
+│  ├─ LBracket [0..1) "["
+│  ├─ Number [1..2) "1"
+│  ├─ Comma [2..3) ","
+│  ├─ Number [4..5) "2"  trivia: Whitespace "␠"
+│  ├─ Comma [5..6) ","
+│  └─ RBracket [6..7) "]"
+└─ EndOfInput [8..8) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1002 [6..7): expected value, found ']'

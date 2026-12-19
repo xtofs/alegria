@@ -1,0 +1,7 @@
+  1 | fn main() {
+    |            ^ AL1002: expected '}', found end of input
+  2 |     /* never closed
+  3 |     let x = 1;
+  4 | }
+--- recovery
+missing RBrace at 11 in Block

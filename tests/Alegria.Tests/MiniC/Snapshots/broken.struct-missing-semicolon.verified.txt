@@ -1,0 +1,7 @@
+  1 | struct P {
+  2 |     x: int
+    |           ^ AL1002: expected ';', found Ident 'y'
+  3 |     y: int;
+  4 | }
+--- recovery
+missing Semi at 21 in Field

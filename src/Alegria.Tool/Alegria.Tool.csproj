@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet alegria CLI: eject, dump-ir, trace (M9). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Alegria.Tool</RootNamespace>
+    <AssemblyName>alegria</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Alegria.External\Alegria.External.csproj" />
+    <ProjectReference Include="..\Alegria.Interpreter\Alegria.Interpreter.csproj" />
+  </ItemGroup>
+</Project>

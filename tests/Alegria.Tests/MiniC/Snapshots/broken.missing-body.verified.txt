@@ -1,0 +1,6 @@
+  1 | fn f()
+    |       ^ AL1002: expected '{', found 'fn'
+  2 | fn g() { }
+--- recovery
+missing LBrace at 6 in Block
+missing RBrace at 6 in Block

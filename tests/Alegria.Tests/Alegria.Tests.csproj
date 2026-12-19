@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Alegria.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <!-- Generator tests drive the generator with CSharpGeneratorDriver. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Alegria.Runtime\Alegria.Runtime.csproj" />
+    <ProjectReference Include="..\..\samples\Calc\Calc.csproj" />
+    <ProjectReference Include="..\..\samples\Json\Json.csproj" />
+    <ProjectReference Include="..\..\samples\MiniC\MiniC.csproj" />
+    <ProjectReference Include="..\..\src\Alegria.Interpreter\Alegria.Interpreter.csproj" />
+    <ProjectReference Include="..\..\src\Alegria.Grammar\Alegria.Grammar.csproj" />
+    <!-- The generator source-links the Grammar code, so its copy of those types is kept behind an alias. -->
+    <ProjectReference Include="..\..\src\Alegria.Generator\Alegria.Generator.csproj" Aliases="Generator" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\samples\Calc\inputs\**\*.calc" LinkBase="inputs\Calc" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\samples\Json\inputs\**\*.json" LinkBase="inputs\Json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\samples\MiniC\inputs\**\*.mc" LinkBase="inputs\MiniC" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

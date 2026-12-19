@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     print(1 + (2 * 3);
+    |                      ^ AL1002: expected ')', found ';'
+  3 | }
+--- recovery
+missing RParen at 33 in Access

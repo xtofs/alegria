@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     if x < 1) { return; }
+    |        ^ AL1002: expected '(', found Ident 'x'
+  3 | }
+--- recovery
+missing LParen at 18 in IfStmt

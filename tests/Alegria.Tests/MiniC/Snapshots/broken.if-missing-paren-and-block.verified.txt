@@ -1,0 +1,11 @@
+  1 | fn main() {
+  2 |     if x return;
+    |        ^ AL1002: expected '(', found Ident 'x'
+  3 |     y();
+  4 | }
+    |  ^ AL1002: expected '}', found end of input
+--- recovery
+missing LParen at 18 in IfStmt
+missing RParen at 20 in IfStmt
+missing LBrace at 20 in Block
+missing RBrace at 39 in Block

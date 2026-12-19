@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
-using ParserGen;
+using System.Text.RegularExpressions;
+using Alegria;
 using K = Demo.Calc.CalcKinds;
 
 namespace Demo.Calc;
@@ -26,11 +27,16 @@ internal static class CalcKinds
     public const ushort Error = (ushort)CalcToken.Error;
 }
 
-// Hand-written stand-in for what the generator will emit in M5, following section 8:
-// first-char switch, unrolled literal matching, per-token regex calls, maximal munch,
-// keyword reclassification and error runs.
-public partial class CalcLexer
+// The M1 hand-written lexer, kept as an independent baseline for the generated CalcLexer.Lex
+// (M5): first-char switch, unrolled literal matching, per-token regex calls, maximal munch,
+// keyword reclassification and error runs (section 8). It has its own copies of the patterns.
+public static partial class HandWrittenCalcLexer
 {
+    [GeneratedRegex(@"\G\d+(?:\.\d+)?")] private static partial Regex Number();
+    [GeneratedRegex(@"\G[A-Za-z_]\w*")] private static partial Regex Ident();
+    [GeneratedRegex(@"\G\s+")] private static partial Regex Ws();
+    [GeneratedRegex(@"\G//[^\n]*")] private static partial Regex LineComment();
+
     // Every character that can start a token in the default mode.
     private static readonly SearchValues<char> FirstChars =
         SearchValues.Create("+-*/()=;0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz \t\r\n\f\v");

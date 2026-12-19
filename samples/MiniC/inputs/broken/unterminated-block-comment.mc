@@ -1,0 +1,4 @@
+fn main() {
+    /* never closed
+    let x = 1;
+}

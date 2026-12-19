@@ -1,0 +1,10 @@
+Document [0..9)
+├─ Object [0..8)
+│  ├─ LBrace [0..1) "{"
+│  ├─ Member [1..6)
+│  │  ├─ String [2..5) ""a""  trivia: Whitespace "␠"
+│  │  └─ Colon [5..6) ":"
+│  └─ RBrace [7..8) "}"  trivia: Whitespace "␠"
+└─ EndOfInput [9..9) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1002 [7..8): expected value, found '}'

@@ -1,0 +1,106 @@
+Program [0..215)
+├─ VarDecl [0..28)
+│  ├─ Let [0..3) "let"
+│  ├─ Ident [4..12) "greeting"  trivia: Whitespace "␠"
+│  ├─ Colon [12..13) ":"
+│  ├─ StringType [14..20) "string"  trivia: Whitespace "␠"
+│  ├─ Assign [21..22) "="  trivia: Whitespace "␠"
+│  ├─ PrimaryExpr [22..27)
+│  │  └─ StringLit [22..27)
+│  │     ├─ Quote [23..24) """  trivia: Whitespace "␠"
+│  │     ├─ StrText [24..26) "hi"
+│  │     └─ QuoteEnd [26..27) """
+│  └─ Semi [27..28) ";"
+├─ FnDecl [28..131)
+│  ├─ Fn [30..32) "fn"  trivia: Whitespace "␊␊"
+│  ├─ Ident [33..41) "describe"  trivia: Whitespace "␠"
+│  ├─ LParen [41..42) "("
+│  ├─ ParamList [42..64)
+│  │  ├─ Param [42..54)
+│  │  │  ├─ Ident [42..46) "name"
+│  │  │  ├─ Colon [46..47) ":"
+│  │  │  └─ StringType [48..54) "string"  trivia: Whitespace "␠"
+│  │  ├─ Comma [54..55) ","
+│  │  └─ Param [55..64)
+│  │     ├─ Ident [56..59) "age"  trivia: Whitespace "␠"
+│  │     ├─ Colon [59..60) ":"
+│  │     └─ IntType [61..64) "int"  trivia: Whitespace "␠"
+│  ├─ RParen [64..65) ")"
+│  ├─ Arrow [66..68) "->"  trivia: Whitespace "␠"
+│  ├─ StringType [69..75) "string"  trivia: Whitespace "␠"
+│  └─ Block [75..131)
+│     ├─ LBrace [76..77) "{"  trivia: Whitespace "␠"
+│     ├─ ReturnStmt [77..129)
+│     │  ├─ Return [82..88) "return"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ PrimaryExpr [88..128)
+│     │  │  └─ StringLit [88..128)
+│     │  │     ├─ Quote [89..90) """  trivia: Whitespace "␠"
+│     │  │     ├─ Interpolation [90..97)
+│     │  │     │  ├─ InterpStart [90..92) "${"
+│     │  │     │  ├─ PrimaryExpr [92..96)
+│     │  │     │  │  └─ Access [92..96)
+│     │  │     │  │     └─ Ident [92..96) "name"
+│     │  │     │  └─ RBrace [96..97) "}"
+│     │  │     ├─ StrText [97..101) "␠is␠"
+│     │  │     ├─ Interpolation [101..115)
+│     │  │     │  ├─ InterpStart [101..103) "${"
+│     │  │     │  ├─ BinaryExpr [103..114)
+│     │  │     │  │  ├─ BinaryExpr [103..110)
+│     │  │     │  │  │  ├─ PrimaryExpr [103..106)
+│     │  │     │  │  │  │  └─ Access [103..106)
+│     │  │     │  │  │  │     └─ Ident [103..106) "age"
+│     │  │     │  │  │  ├─ Plus [107..108) "+"  trivia: Whitespace "␠"
+│     │  │     │  │  │  └─ PrimaryExpr [108..110)
+│     │  │     │  │  │     └─ Number [109..110) "1"  trivia: Whitespace "␠"
+│     │  │     │  │  ├─ Minus [111..112) "-"  trivia: Whitespace "␠"
+│     │  │     │  │  └─ PrimaryExpr [112..114)
+│     │  │     │  │     └─ Number [113..114) "1"  trivia: Whitespace "␠"
+│     │  │     │  └─ RBrace [114..115) "}"
+│     │  │     ├─ StrText [115..125) "␠years␠old"
+│     │  │     ├─ StrEscape [125..127) "\n"
+│     │  │     └─ QuoteEnd [127..128) """
+│     │  └─ Semi [128..129) ";"
+│     └─ RBrace [130..131) "}"  trivia: Whitespace "␊"
+├─ FnDecl [131..214)
+│  ├─ Fn [133..135) "fn"  trivia: Whitespace "␊␊"
+│  ├─ Ident [136..142) "nested"  trivia: Whitespace "␠"
+│  ├─ LParen [142..143) "("
+│  ├─ ParamList [143..143)
+│  ├─ RParen [143..144) ")"
+│  ├─ Arrow [145..147) "->"  trivia: Whitespace "␠"
+│  ├─ StringType [148..154) "string"  trivia: Whitespace "␠"
+│  └─ Block [154..214)
+│     ├─ LBrace [155..156) "{"  trivia: Whitespace "␠"
+│     ├─ ReturnStmt [156..212)
+│     │  ├─ Return [161..167) "return"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ PrimaryExpr [167..211)
+│     │  │  └─ StringLit [167..211)
+│     │  │     ├─ Quote [168..169) """  trivia: Whitespace "␠"
+│     │  │     ├─ StrText [169..175) "outer␠"
+│     │  │     ├─ Interpolation [175..196)
+│     │  │     │  ├─ InterpStart [175..177) "${"
+│     │  │     │  ├─ PrimaryExpr [177..194)
+│     │  │     │  │  └─ StringLit [177..194)
+│     │  │     │  │     ├─ Quote [178..179) """  trivia: Whitespace "␠"
+│     │  │     │  │     ├─ StrText [179..185) "inner␠"
+│     │  │     │  │     ├─ Interpolation [185..193)
+│     │  │     │  │     │  ├─ InterpStart [185..187) "${"
+│     │  │     │  │     │  ├─ BinaryExpr [187..192)
+│     │  │     │  │     │  │  ├─ PrimaryExpr [187..188)
+│     │  │     │  │     │  │  │  └─ Number [187..188) "1"
+│     │  │     │  │     │  │  ├─ Plus [189..190) "+"  trivia: Whitespace "␠"
+│     │  │     │  │     │  │  └─ PrimaryExpr [190..192)
+│     │  │     │  │     │  │     └─ Number [191..192) "2"  trivia: Whitespace "␠"
+│     │  │     │  │     │  └─ RBrace [192..193) "}"
+│     │  │     │  │     └─ QuoteEnd [193..194) """
+│     │  │     │  └─ RBrace [195..196) "}"  trivia: Whitespace "␠"
+│     │  │     ├─ StrText [196..197) "␠"
+│     │  │     ├─ StrEscape [197..199) "\""
+│     │  │     ├─ StrText [199..205) "quoted"
+│     │  │     ├─ StrEscape [205..207) "\""
+│     │  │     ├─ StrText [207..210) "␠$5"
+│     │  │     └─ QuoteEnd [210..211) """
+│     │  └─ Semi [211..212) ";"
+│     └─ RBrace [213..214) "}"  trivia: Whitespace "␊"
+└─ EndOfInput [215..215) ""  trivia: Whitespace "␊"
+--- diagnostics

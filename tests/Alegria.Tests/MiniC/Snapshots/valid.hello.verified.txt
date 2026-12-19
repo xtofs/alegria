@@ -1,0 +1,26 @@
+Program [0..66)
+├─ FnDecl [0..65)
+│  ├─ Fn [25..27) "fn"  trivia: LineComment "//␠The␠smallest␠program." Whitespace "␊"
+│  ├─ Ident [28..32) "main"  trivia: Whitespace "␠"
+│  ├─ LParen [32..33) "("
+│  ├─ ParamList [33..33)
+│  ├─ RParen [33..34) ")"
+│  └─ Block [34..65)
+│     ├─ LBrace [35..36) "{"  trivia: Whitespace "␠"
+│     ├─ ExprStmt [36..63)
+│     │  ├─ PrimaryExpr [36..62)
+│     │  │  └─ Access [36..62)
+│     │  │     ├─ Access [36..46)
+│     │  │     │  └─ Ident [41..46) "print"  trivia: Whitespace "␊␠␠␠␠"
+│     │  │     ├─ LParen [46..47) "("
+│     │  │     ├─ ArgList [47..61)
+│     │  │     │  └─ PrimaryExpr [47..61)
+│     │  │     │     └─ StringLit [47..61)
+│     │  │     │        ├─ Quote [47..48) """
+│     │  │     │        ├─ StrText [48..60) "hello,␠world"
+│     │  │     │        └─ QuoteEnd [60..61) """
+│     │  │     └─ RParen [61..62) ")"
+│     │  └─ Semi [62..63) ";"
+│     └─ RBrace [64..65) "}"  trivia: Whitespace "␊"
+└─ EndOfInput [66..66) ""  trivia: Whitespace "␊"
+--- diagnostics

@@ -1,0 +1,4 @@
+  1 | fn f(a int) { }
+    |        ^^^ AL1002: expected ':', found 'int'
+--- recovery
+missing Colon at 6 in Param

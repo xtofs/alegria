@@ -1,0 +1,5 @@
+  1 | fn f(a: int,) { }
+    |             ^ AL1002: expected Ident, found ')'
+--- recovery
+missing Ident at 12 in Param
+missing Colon at 12 in Param

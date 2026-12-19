@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     x = a == == b;
+    |              ^^ AL1002: expected expression, found '=='
+  3 | }
+--- recovery
+error node [25..27): " =="

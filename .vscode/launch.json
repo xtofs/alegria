@@ -5,6 +5,12 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "C#: Json Debug",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/samples/Json/Json.csproj"
+        },
+        {
             "name": "C#: Calc [Calc: precedence.calc]",
             "type": "dotnet",
             "request": "launch",

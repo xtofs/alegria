@@ -1,0 +1,4 @@
+  1 | fn f(a: int b: int) { }
+    |             ^ AL1002: expected ',', found Ident 'b'
+--- recovery
+missing Comma at 11 in ParamList

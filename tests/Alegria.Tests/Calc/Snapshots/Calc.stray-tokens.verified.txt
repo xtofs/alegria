@@ -1,0 +1,27 @@
+Program [0..36)
+├─ PrintStmt [0..8)
+│  ├─ Print [0..5) "print"
+│  ├─ PrimaryExpr [5..7)
+│  │  └─ Number [6..7) "1"  trivia: Whitespace "␠"
+│  └─ Semi [7..8) ";"
+├─ Error [8..12)
+│  ├─ RParen [9..10) ")"  trivia: Whitespace "␠"
+│  └─ RParen [11..12) ")"  trivia: Whitespace "␠"
+├─ LetStmt [12..23)
+│  ├─ Let [13..16) "let"  trivia: Whitespace "␠"
+│  ├─ Ident [17..18) "x"  trivia: Whitespace "␠"
+│  ├─ Assign [19..20) "="  trivia: Whitespace "␠"
+│  ├─ PrimaryExpr [20..22)
+│  │  └─ Number [21..22) "2"  trivia: Whitespace "␠"
+│  └─ Semi [22..23) ";"
+├─ Error [23..26)
+│  └─ Number [24..26) "42"  trivia: Whitespace "␊"
+├─ PrintStmt [26..35)
+│  ├─ Print [27..32) "print"  trivia: Whitespace "␠"
+│  ├─ PrimaryExpr [32..34)
+│  │  └─ Ident [33..34) "x"  trivia: Whitespace "␠"
+│  └─ Semi [34..35) ";"
+└─ EndOfInput [36..36) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1002 [9..10): expected statement, found ')'
+AL1002 [24..26): expected statement, found Number '42'

@@ -1,0 +1,13 @@
+  1 | fn main() {
+  2 |     print("a ${b");
+    |                 ^ AL1002: expected '}', found '"'
+  3 |     c();
+    |        ^ AL1002: expected ')', found ';'
+  4 | }
+--- recovery
+missing RBrace at 28 in Interpolation
+missing QuoteEnd at 28 in StringLit
+missing Comma at 28 in ArgList
+missing QuoteEnd at 31 in StringLit
+missing Comma at 31 in ArgList
+missing RParen at 39 in Access

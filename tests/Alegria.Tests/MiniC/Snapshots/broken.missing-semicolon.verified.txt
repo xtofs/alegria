@@ -1,0 +1,7 @@
+  1 | fn main() {
+  2 |     let x = 1
+    |              ^ AL1002: expected ';', found 'let'
+  3 |     let y = 2;
+  4 | }
+--- recovery
+missing Semi at 25 in VarDecl

@@ -1,0 +1,4 @@
+  1 | struct { x: int; }
+    |        ^ AL1002: expected Ident, found '{'
+--- recovery
+missing Ident at 6 in StructDecl

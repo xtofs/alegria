@@ -1,0 +1,8 @@
+  1 | fn
+    |   ^ AL1002: expected Ident, found end of input
+--- recovery
+missing Ident at 2 in FnDecl
+missing LParen at 2 in FnDecl
+missing RParen at 2 in FnDecl
+missing LBrace at 2 in Block
+missing RBrace at 2 in Block

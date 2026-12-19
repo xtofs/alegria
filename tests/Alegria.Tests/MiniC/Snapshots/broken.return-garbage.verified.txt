@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     return return;
+    |            ^^^^^^ AL1003: unexpected 'return'
+  3 | }
+--- recovery
+error node [23..29): " return"

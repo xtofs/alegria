@@ -1,0 +1,9 @@
+  1 | fn main() {
+  2 |     let x = 1;
+    |               ^ AL1002: expected '}', found 'fn'
+  3 | 
+  4 | fn other() {
+  5 |     return;
+  6 | }
+--- recovery
+missing RBrace at 26 in Block

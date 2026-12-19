@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     else { x(); }
+    |     ^^^^ AL1002: expected statement, found 'else'
+  3 | }
+--- recovery
+error node [16..20): "\n    else"

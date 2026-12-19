@@ -1,0 +1,29 @@
+{
+  "profiles": {
+    "MiniC: strings.mc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/valid/strings.mc",
+      "workingDirectory": "."
+    },
+    "MiniC: broken/mixed-statements.mc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/broken/mixed-statements.mc",
+      "workingDirectory": "."
+    },
+    "MiniC: inline text": {
+      "commandName": "Project",
+      "commandLineArgs": "--text \"fn f(a: int) { return a + 1; }\"",
+      "workingDirectory": "."
+    },
+    "MiniC: grammar IR": {
+      "commandName": "Project",
+      "commandLineArgs": "--ir",
+      "workingDirectory": "."
+    },
+    "MiniC: events of broken/stray-operator.mc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/broken/stray-operator.mc --events",
+      "workingDirectory": "."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+  1 | fn main() {
+  2 |     while { }
+    |           ^ AL1002: expected '(', found '{'
+  3 | }
+--- recovery
+missing LParen at 21 in WhileStmt
+missing RParen at 21 in WhileStmt

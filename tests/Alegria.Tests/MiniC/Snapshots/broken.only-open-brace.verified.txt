@@ -1,0 +1,4 @@
+  1 | {
+    | ^ AL1002: expected declaration, found '{'
+--- recovery
+error node [0..1): "{"

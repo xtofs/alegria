@@ -1,0 +1,21 @@
+Program [0..23)
+├─ PrintStmt [0..13)
+│  ├─ Print [0..5) "print"
+│  ├─ ParenExpr [5..12)
+│  │  ├─ LParen [6..7) "("  trivia: Whitespace "␠"
+│  │  ├─ BinaryExpr [7..12)
+│  │  │  ├─ PrimaryExpr [7..8)
+│  │  │  │  └─ Number [7..8) "1"
+│  │  │  ├─ Plus [9..10) "+"  trivia: Whitespace "␠"
+│  │  │  └─ PrimaryExpr [10..12)
+│  │  │     └─ Number [11..12) "2"  trivia: Whitespace "␠"
+│  │  └─ RParen [12..12) missing
+│  └─ Semi [12..13) ";"
+├─ PrintStmt [13..22)
+│  ├─ Print [14..19) "print"  trivia: Whitespace "␊"
+│  ├─ PrimaryExpr [19..21)
+│  │  └─ Number [20..21) "3"  trivia: Whitespace "␠"
+│  └─ Semi [21..22) ";"
+└─ EndOfInput [23..23) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1002 [12..13): expected ')', found ';'

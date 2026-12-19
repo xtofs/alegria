@@ -1,0 +1,99 @@
+Program [0..208)
+├─ StructDecl [0..40)
+│  ├─ Struct [0..6) "struct"
+│  ├─ Ident [7..12) "Point"  trivia: Whitespace "␠"
+│  ├─ LBrace [13..14) "{"  trivia: Whitespace "␠"
+│  ├─ Field [14..26)
+│  │  ├─ Ident [19..20) "x"  trivia: Whitespace "␊␠␠␠␠"
+│  │  ├─ Colon [20..21) ":"
+│  │  ├─ IntType [22..25) "int"  trivia: Whitespace "␠"
+│  │  └─ Semi [25..26) ";"
+│  ├─ Field [26..38)
+│  │  ├─ Ident [31..32) "y"  trivia: Whitespace "␊␠␠␠␠"
+│  │  ├─ Colon [32..33) ":"
+│  │  ├─ IntType [34..37) "int"  trivia: Whitespace "␠"
+│  │  └─ Semi [37..38) ";"
+│  └─ RBrace [39..40) "}"  trivia: Whitespace "␊"
+├─ FnDecl [40..207)
+│  ├─ Fn [85..87) "fn"  trivia: Whitespace "␊␊" BlockComment "/*␠Distance␠squared␠between␠two␠points.␠*/" Whitespace "␊"
+│  ├─ Ident [88..93) "dist2"  trivia: Whitespace "␠"
+│  ├─ LParen [93..94) "("
+│  ├─ ParamList [94..112)
+│  │  ├─ Param [94..102)
+│  │  │  ├─ Ident [94..95) "a"
+│  │  │  ├─ Colon [95..96) ":"
+│  │  │  └─ Ident [97..102) "Point"  trivia: Whitespace "␠"
+│  │  ├─ Comma [102..103) ","
+│  │  └─ Param [103..112)
+│  │     ├─ Ident [104..105) "b"  trivia: Whitespace "␠"
+│  │     ├─ Colon [105..106) ":"
+│  │     └─ Ident [107..112) "Point"  trivia: Whitespace "␠"
+│  ├─ RParen [112..113) ")"
+│  ├─ Arrow [114..116) "->"  trivia: Whitespace "␠"
+│  ├─ IntType [117..120) "int"  trivia: Whitespace "␠"
+│  └─ Block [120..207)
+│     ├─ LBrace [121..122) "{"  trivia: Whitespace "␠"
+│     ├─ VarDecl [122..146)
+│     │  ├─ Let [127..130) "let"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ Ident [131..133) "dx"  trivia: Whitespace "␠"
+│     │  ├─ Assign [134..135) "="  trivia: Whitespace "␠"
+│     │  ├─ BinaryExpr [135..145)
+│     │  │  ├─ PrimaryExpr [135..139)
+│     │  │  │  └─ Access [135..139)
+│     │  │  │     ├─ Access [135..137)
+│     │  │  │     │  └─ Ident [136..137) "a"  trivia: Whitespace "␠"
+│     │  │  │     ├─ Dot [137..138) "."
+│     │  │  │     └─ Ident [138..139) "x"
+│     │  │  ├─ Minus [140..141) "-"  trivia: Whitespace "␠"
+│     │  │  └─ PrimaryExpr [141..145)
+│     │  │     └─ Access [141..145)
+│     │  │        ├─ Access [141..143)
+│     │  │        │  └─ Ident [142..143) "b"  trivia: Whitespace "␠"
+│     │  │        ├─ Dot [143..144) "."
+│     │  │        └─ Ident [144..145) "x"
+│     │  └─ Semi [145..146) ";"
+│     ├─ VarDecl [146..175)
+│     │  ├─ Let [151..154) "let"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ Ident [155..157) "dy"  trivia: Whitespace "␠"
+│     │  ├─ Colon [157..158) ":"
+│     │  ├─ IntType [159..162) "int"  trivia: Whitespace "␠"
+│     │  ├─ Assign [163..164) "="  trivia: Whitespace "␠"
+│     │  ├─ BinaryExpr [164..174)
+│     │  │  ├─ PrimaryExpr [164..168)
+│     │  │  │  └─ Access [164..168)
+│     │  │  │     ├─ Access [164..166)
+│     │  │  │     │  └─ Ident [165..166) "a"  trivia: Whitespace "␠"
+│     │  │  │     ├─ Dot [166..167) "."
+│     │  │  │     └─ Ident [167..168) "y"
+│     │  │  ├─ Minus [169..170) "-"  trivia: Whitespace "␠"
+│     │  │  └─ PrimaryExpr [170..174)
+│     │  │     └─ Access [170..174)
+│     │  │        ├─ Access [170..172)
+│     │  │        │  └─ Ident [171..172) "b"  trivia: Whitespace "␠"
+│     │  │        ├─ Dot [172..173) "."
+│     │  │        └─ Ident [173..174) "y"
+│     │  └─ Semi [174..175) ";"
+│     ├─ ReturnStmt [175..205)
+│     │  ├─ Return [180..186) "return"  trivia: Whitespace "␊␠␠␠␠"
+│     │  ├─ BinaryExpr [186..204)
+│     │  │  ├─ BinaryExpr [186..194)
+│     │  │  │  ├─ PrimaryExpr [186..189)
+│     │  │  │  │  └─ Access [186..189)
+│     │  │  │  │     └─ Ident [187..189) "dx"  trivia: Whitespace "␠"
+│     │  │  │  ├─ Star [190..191) "*"  trivia: Whitespace "␠"
+│     │  │  │  └─ PrimaryExpr [191..194)
+│     │  │  │     └─ Access [191..194)
+│     │  │  │        └─ Ident [192..194) "dx"  trivia: Whitespace "␠"
+│     │  │  ├─ Plus [195..196) "+"  trivia: Whitespace "␠"
+│     │  │  └─ BinaryExpr [196..204)
+│     │  │     ├─ PrimaryExpr [196..199)
+│     │  │     │  └─ Access [196..199)
+│     │  │     │     └─ Ident [197..199) "dy"  trivia: Whitespace "␠"
+│     │  │     ├─ Star [200..201) "*"  trivia: Whitespace "␠"
+│     │  │     └─ PrimaryExpr [201..204)
+│     │  │        └─ Access [201..204)
+│     │  │           └─ Ident [202..204) "dy"  trivia: Whitespace "␠"
+│     │  └─ Semi [204..205) ";"
+│     └─ RBrace [206..207) "}"  trivia: Whitespace "␊"
+└─ EndOfInput [208..208) ""  trivia: Whitespace "␊"
+--- diagnostics

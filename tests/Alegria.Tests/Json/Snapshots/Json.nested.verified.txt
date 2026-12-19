@@ -1,0 +1,61 @@
+Document [0..154)
+├─ Object [0..153)
+│  ├─ LBrace [0..1) "{"
+│  ├─ Member [1..21)
+│  │  ├─ String [4..10) ""name""  trivia: Whitespace "␊␠␠"
+│  │  ├─ Colon [10..11) ":"
+│  │  └─ String [12..21) ""Alegria""  trivia: Whitespace "␠"
+│  ├─ Comma [21..22) ","
+│  ├─ Member [22..39)
+│  │  ├─ String [25..34) ""version""  trivia: Whitespace "␊␠␠"
+│  │  ├─ Colon [34..35) ":"
+│  │  └─ Number [36..39) "1.0"  trivia: Whitespace "␠"
+│  ├─ Comma [39..40) ","
+│  ├─ Member [40..74)
+│  │  ├─ String [43..49) ""tags""  trivia: Whitespace "␊␠␠"
+│  │  ├─ Colon [49..50) ":"
+│  │  └─ Array [50..74)
+│  │     ├─ LBracket [51..52) "["  trivia: Whitespace "␠"
+│  │     ├─ String [52..60) ""parser""
+│  │     ├─ Comma [60..61) ","
+│  │     ├─ String [62..73) ""generator""  trivia: Whitespace "␠"
+│  │     └─ RBracket [73..74) "]"
+│  ├─ Comma [74..75) ","
+│  ├─ Member [75..136)
+│  │  ├─ String [78..86) ""nested""  trivia: Whitespace "␊␠␠"
+│  │  ├─ Colon [86..87) ":"
+│  │  └─ Object [87..136)
+│  │     ├─ LBrace [88..89) "{"  trivia: Whitespace "␠"
+│  │     ├─ Member [89..125)
+│  │     │  ├─ String [90..93) ""a""  trivia: Whitespace "␠"
+│  │     │  ├─ Colon [93..94) ":"
+│  │     │  └─ Array [94..125)
+│  │     │     ├─ LBracket [95..96) "["  trivia: Whitespace "␠"
+│  │     │     ├─ Number [96..97) "1"
+│  │     │     ├─ Comma [97..98) ","
+│  │     │     ├─ Number [99..105) "-2.5e3"  trivia: Whitespace "␠"
+│  │     │     ├─ Comma [105..106) ","
+│  │     │     ├─ True [107..111) "true"  trivia: Whitespace "␠"
+│  │     │     ├─ Comma [111..112) ","
+│  │     │     ├─ False [113..118) "false"  trivia: Whitespace "␠"
+│  │     │     ├─ Comma [118..119) ","
+│  │     │     ├─ Null [120..124) "null"  trivia: Whitespace "␠"
+│  │     │     └─ RBracket [124..125) "]"
+│  │     ├─ Comma [125..126) ","
+│  │     ├─ Member [126..134)
+│  │     │  ├─ String [127..130) ""b""  trivia: Whitespace "␠"
+│  │     │  ├─ Colon [130..131) ":"
+│  │     │  └─ Object [131..134)
+│  │     │     ├─ LBrace [132..133) "{"  trivia: Whitespace "␠"
+│  │     │     └─ RBrace [133..134) "}"
+│  │     └─ RBrace [135..136) "}"  trivia: Whitespace "␠"
+│  ├─ Comma [136..137) ","
+│  ├─ Member [137..151)
+│  │  ├─ String [140..147) ""empty""  trivia: Whitespace "␊␠␠"
+│  │  ├─ Colon [147..148) ":"
+│  │  └─ Array [148..151)
+│  │     ├─ LBracket [149..150) "["  trivia: Whitespace "␠"
+│  │     └─ RBracket [150..151) "]"
+│  └─ RBrace [152..153) "}"  trivia: Whitespace "␊"
+└─ EndOfInput [154..154) ""  trivia: Whitespace "␊"
+--- diagnostics

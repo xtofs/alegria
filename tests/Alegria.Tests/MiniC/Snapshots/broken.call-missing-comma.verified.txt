@@ -1,0 +1,7 @@
+  1 | fn main() {
+  2 |     f(1 2 3);
+    |         ^ AL1002: expected ',', found Number '2'
+  3 | }
+--- recovery
+missing Comma at 19 in ArgList
+missing Comma at 21 in ArgList

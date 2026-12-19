@@ -1,0 +1,74 @@
+Grammar Demo.Json.JsonParser  start: Document
+├─ Lexer JsonLexer  tokens: JsonToken
+│  ├─ LBrace = 0  literal '{'
+│  ├─ RBrace = 1  literal '}'
+│  ├─ LBracket = 2  literal '['
+│  ├─ RBracket = 3  literal ']'
+│  ├─ Colon = 4  literal ':'
+│  ├─ Comma = 5  literal ','
+│  ├─ True = 6  literal 'true'
+│  ├─ False = 7  literal 'false'
+│  ├─ Null = 8  literal 'null'
+│  ├─ String = 9  pattern `\G"(?:[^"\\\u0000-\u001F]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*"`  first: ["]
+│  ├─ Number = 10  pattern `\G-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?`  first: [-0-9]
+│  ├─ Whitespace = 11  trivia `\G[ \t\r\n]+`  first: [\x09-\x0A\x0D\x20]
+│  ├─ EndOfInput = 12  end of input
+│  ├─ Error = 13  error token
+│  └─ Brackets LBrace RBrace, LBracket RBracket
+├─ Rules
+│  ├─ Document
+│  │  ├─ FIRST  { '{', '[', 'true', 'false', 'null', String, Number }
+│  │  ├─ FOLLOW { }
+│  │  └─ Seq
+│  │     ├─ Rule Value
+│  │     └─ EndOfInput
+│  ├─ Value  (hidden, label "value")
+│  │  ├─ FIRST  { '{', '[', 'true', 'false', 'null', String, Number }
+│  │  ├─ FOLLOW { '}', ']', ',', end of input }
+│  │  └─ Choice
+│  │     ├─ Rule Object
+│  │     ├─ Rule Array
+│  │     ├─ Token String
+│  │     ├─ Token Number
+│  │     ├─ Token 'true'
+│  │     ├─ Token 'false'
+│  │     └─ Token 'null'
+│  ├─ Object
+│  │  ├─ FIRST  { '{' }
+│  │  ├─ FOLLOW { '}', ']', ',', end of input }
+│  │  └─ Seq
+│  │     ├─ Token '{'
+│  │     ├─ As "Members"
+│  │     │  └─ SeparatedBy
+│  │     │     ├─ element
+│  │     │     │  └─ Rule Member
+│  │     │     └─ separator
+│  │     │        └─ Token ','
+│  │     └─ Token '}'
+│  ├─ Member
+│  │  ├─ FIRST  { String }
+│  │  ├─ FOLLOW { '}', ',' }
+│  │  └─ Seq
+│  │     ├─ As "Key"
+│  │     │  └─ Token String
+│  │     ├─ Token ':'
+│  │     └─ As "Value"
+│  │        └─ Rule Value
+│  └─ Array
+│     ├─ FIRST  { '[' }
+│     ├─ FOLLOW { '}', ']', ',', end of input }
+│     └─ Seq
+│        ├─ Token '['
+│        ├─ As "Items"
+│        │  └─ SeparatedBy
+│        │     ├─ element
+│        │     │  └─ Rule Value
+│        │     └─ separator
+│        │        └─ Token ','
+│        └─ Token ']'
+└─ Node kinds
+   ├─ 0 Error
+   ├─ 1 Document
+   ├─ 2 Object
+   ├─ 3 Member
+   └─ 4 Array

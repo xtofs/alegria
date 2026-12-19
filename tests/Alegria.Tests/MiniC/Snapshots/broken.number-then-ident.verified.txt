@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     let x = 12abc;
+    |               ^^^ AL1003: unexpected Ident 'abc'
+  3 | }
+--- recovery
+error node [26..29): "abc"

@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Grammar IR and analysis (M2/M3). Source-linked into the generator; netstandard2.0 per D6. -->
-  <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
-    <RootNamespace>ParserGen.Grammar</RootNamespace>
-  </PropertyGroup>
-</Project>

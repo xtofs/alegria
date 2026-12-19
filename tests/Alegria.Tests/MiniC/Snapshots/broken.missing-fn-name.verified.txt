@@ -1,0 +1,4 @@
+  1 | fn (a: int) { return a; }
+    |    ^ AL1002: expected Ident, found '('
+--- recovery
+missing Ident at 2 in FnDecl

@@ -1,0 +1,4 @@
+Document [0..0)
+└─ EndOfInput [0..0) ""
+--- diagnostics
+AL1002 [0..0): expected value, found end of input

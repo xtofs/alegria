@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs Rule objects directly against a token buffer (M2). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Alegria.Interpreter</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Alegria.Runtime\Alegria.Runtime.csproj" />
+    <ProjectReference Include="..\Alegria.Grammar\Alegria.Grammar.csproj" />
+  </ItemGroup>
+</Project>

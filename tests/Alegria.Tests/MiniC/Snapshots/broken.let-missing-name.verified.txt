@@ -1,0 +1,6 @@
+  1 | fn main() {
+  2 |     let = 1;
+    |         ^ AL1002: expected Ident, found '='
+  3 | }
+--- recovery
+missing Ident at 19 in VarDecl

@@ -1,0 +1,6 @@
+Document [0..14)
+├─ Error [0..13)
+│  └─ Error [0..13) ""unterminated"
+└─ EndOfInput [14..14) ""  trivia: Whitespace "␊"
+--- diagnostics
+AL1001 [0..13): unrecognised characters '"unterminated'

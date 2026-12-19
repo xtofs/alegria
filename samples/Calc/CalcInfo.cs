@@ -1,5 +1,5 @@
 using System;
-using ParserGen;
+using Alegria;
 
 namespace Demo.Calc;
 

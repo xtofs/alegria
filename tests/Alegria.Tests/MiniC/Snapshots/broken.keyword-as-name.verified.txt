@@ -1,0 +1,9 @@
+  1 | fn if() { }
+    |    ^^ AL1002: expected Ident, found 'if'
+  2 | let while = 1;
+    |     ^^^^^ AL1002: expected Ident, found 'while'
+--- recovery
+error node [3..5): " if"
+error node [16..21): " while"
+missing Ident at 2 in FnDecl
+missing Ident at 15 in VarDecl

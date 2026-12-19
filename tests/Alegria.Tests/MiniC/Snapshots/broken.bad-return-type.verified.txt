@@ -1,0 +1,4 @@
+  1 | fn f() -> 42 { }
+    |           ^^ AL1002: expected type, found Number '42'
+--- recovery
+error node [10..12): " 42"

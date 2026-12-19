@@ -1,0 +1,4 @@
+Document [0..2)
+├─ Number [0..2) "42"
+└─ EndOfInput [2..2) ""
+--- diagnostics
