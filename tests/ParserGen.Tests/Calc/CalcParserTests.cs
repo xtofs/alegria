@@ -209,11 +209,11 @@ public class CalcParserTests
 
     private static string Describe(SyntaxTree tree)
     {
-        var sb = new StringBuilder();
-        sb.Append(tree.Dump());
-        sb.Append("--- diagnostics\n");
+        var writer = new StringWriter { NewLine = "\n" };
+        tree.Dump(writer);
+        writer.Write("--- diagnostics\n");
         foreach (Diagnostic d in tree.Diagnostics)
-            sb.Append(d).Append('\n');
-        return sb.ToString();
+            writer.Write(d + "\n");
+        return writer.ToString();
     }
 }

@@ -3,18 +3,18 @@ Program [0..25)
 │  ├─ Print [0..5) "print"
 │  ├─ BinaryExpr [5..9)
 │  │  ├─ PrimaryExpr [5..7)
-│  │  │  └─ Number [6..7) "1"  trivia: Whitespace " "
-│  │  └─ Plus [8..9) "+"  trivia: Whitespace " "
-│  └─ Semi [10..11) ";"  trivia: Whitespace " "
+│  │  │  └─ Number [6..7) "1"  trivia: Whitespace "␠"
+│  │  └─ Plus [8..9) "+"  trivia: Whitespace "␠"
+│  └─ Semi [10..11) ";"  trivia: Whitespace "␠"
 ├─ LetStmt [11..24)
-│  ├─ Let [12..15) "let"  trivia: Whitespace "\n"
-│  ├─ Ident [16..17) "y"  trivia: Whitespace " "
-│  ├─ Assign [18..19) "="  trivia: Whitespace " "
+│  ├─ Let [12..15) "let"  trivia: Whitespace "␊"
+│  ├─ Ident [16..17) "y"  trivia: Whitespace "␠"
+│  ├─ Assign [18..19) "="  trivia: Whitespace "␠"
 │  ├─ Error [19..23)
-│  │  ├─ Star [20..21) "*"  trivia: Whitespace " "
-│  │  └─ Number [22..23) "2"  trivia: Whitespace " "
+│  │  ├─ Star [20..21) "*"  trivia: Whitespace "␠"
+│  │  └─ Number [22..23) "2"  trivia: Whitespace "␠"
 │  └─ Semi [23..24) ";"
-└─ EndOfInput [25..25) ""  trivia: Whitespace "\n"
+└─ EndOfInput [25..25) ""  trivia: Whitespace "␊"
 --- diagnostics
 PG1002 [10..11): expected expression, found ';'
 PG1002 [20..21): expected expression, found '*'

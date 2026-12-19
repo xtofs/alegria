@@ -1,16 +1,16 @@
 Program [0..19)
 ├─ LetStmt [0..9)
 │  ├─ Let [0..3) "let"
-│  ├─ Ident [4..5) "x"  trivia: Whitespace " "
-│  ├─ Assign [6..7) "="  trivia: Whitespace " "
+│  ├─ Ident [4..5) "x"  trivia: Whitespace "␠"
+│  ├─ Assign [6..7) "="  trivia: Whitespace "␠"
 │  ├─ PrimaryExpr [7..9)
-│  │  └─ Number [8..9) "1"  trivia: Whitespace " "
+│  │  └─ Number [8..9) "1"  trivia: Whitespace "␠"
 │  └─ Semi [9..9) missing
 ├─ PrintStmt [9..18)
-│  ├─ Print [10..15) "print"  trivia: Whitespace "\n"
+│  ├─ Print [10..15) "print"  trivia: Whitespace "␊"
 │  ├─ PrimaryExpr [15..17)
-│  │  └─ Ident [16..17) "x"  trivia: Whitespace " "
+│  │  └─ Ident [16..17) "x"  trivia: Whitespace "␠"
 │  └─ Semi [17..18) ";"
-└─ EndOfInput [19..19) ""  trivia: Whitespace "\n"
+└─ EndOfInput [19..19) ""  trivia: Whitespace "␊"
 --- diagnostics
 PG1002 [10..15): expected ';', found 'print'

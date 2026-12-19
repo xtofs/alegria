@@ -1,26 +1,26 @@
 Program [0..35)
 ├─ LetStmt [0..10)
 │  ├─ Let [0..3) "let"
-│  ├─ Ident [4..5) "x"  trivia: Whitespace " "
-│  ├─ Assign [6..7) "="  trivia: Whitespace " "
+│  ├─ Ident [4..5) "x"  trivia: Whitespace "␠"
+│  ├─ Assign [6..7) "="  trivia: Whitespace "␠"
 │  ├─ PrimaryExpr [7..9)
-│  │  └─ Number [8..9) "1"  trivia: Whitespace " "
+│  │  └─ Number [8..9) "1"  trivia: Whitespace "␠"
 │  └─ Semi [9..10) ";"
 ├─ LetStmt [10..25)
-│  ├─ Let [11..14) "let"  trivia: Whitespace "\n"
-│  ├─ Ident [15..16) "y"  trivia: Whitespace " "
-│  ├─ Assign [17..18) "="  trivia: Whitespace " "
+│  ├─ Let [11..14) "let"  trivia: Whitespace "␊"
+│  ├─ Ident [15..16) "y"  trivia: Whitespace "␠"
+│  ├─ Assign [17..18) "="  trivia: Whitespace "␠"
 │  ├─ BinaryExpr [18..24)
 │  │  ├─ PrimaryExpr [18..20)
-│  │  │  └─ Ident [19..20) "x"  trivia: Whitespace " "
-│  │  ├─ Plus [21..22) "+"  trivia: Whitespace " "
+│  │  │  └─ Ident [19..20) "x"  trivia: Whitespace "␠"
+│  │  ├─ Plus [21..22) "+"  trivia: Whitespace "␠"
 │  │  └─ PrimaryExpr [22..24)
-│  │     └─ Number [23..24) "2"  trivia: Whitespace " "
+│  │     └─ Number [23..24) "2"  trivia: Whitespace "␠"
 │  └─ Semi [24..25) ";"
 ├─ PrintStmt [25..34)
-│  ├─ Print [26..31) "print"  trivia: Whitespace "\n"
+│  ├─ Print [26..31) "print"  trivia: Whitespace "␊"
 │  ├─ PrimaryExpr [31..33)
-│  │  └─ Ident [32..33) "y"  trivia: Whitespace " "
+│  │  └─ Ident [32..33) "y"  trivia: Whitespace "␠"
 │  └─ Semi [33..34) ";"
-└─ EndOfInput [35..35) ""  trivia: Whitespace "\n"
+└─ EndOfInput [35..35) ""  trivia: Whitespace "␊"
 --- diagnostics

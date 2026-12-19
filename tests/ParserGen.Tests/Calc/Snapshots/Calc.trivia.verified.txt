@@ -1,15 +1,15 @@
 Program [0..112)
 ├─ LetStmt [0..39)
-│  ├─ Let [22..25) "let"  trivia: Whitespace "  " Comment "// leading comment" Whitespace "\n\n"
-│  ├─ Ident [28..34) "answer"  trivia: Whitespace "   "
+│  ├─ Let [22..25) "let"  trivia: Whitespace "␠␠" Comment "//␠leading␠comment" Whitespace "␊␊"
+│  ├─ Ident [28..34) "answer"  trivia: Whitespace "␠␠␠"
 │  ├─ Assign [34..35) "="
 │  ├─ PrimaryExpr [35..37)
 │  │  └─ Number [35..37) "42"
-│  └─ Semi [38..39) ";"  trivia: Whitespace " "
+│  └─ Semi [38..39) ";"  trivia: Whitespace "␠"
 ├─ PrintStmt [39..76)
-│  ├─ Print [62..67) "print"  trivia: Whitespace "   " Comment "// trailing comment" Whitespace "\n"
+│  ├─ Print [62..67) "print"  trivia: Whitespace "␠␠␠" Comment "//␠trailing␠comment" Whitespace "␊"
 │  ├─ PrimaryExpr [67..74)
-│  │  └─ Ident [68..74) "answer"  trivia: Whitespace " "
-│  └─ Semi [75..76) ";"  trivia: Whitespace "\t"
-└─ EndOfInput [112..112) ""  trivia: Whitespace "\n\n" Comment "// comment at end without newline" Whitespace "\n"
+│  │  └─ Ident [68..74) "answer"  trivia: Whitespace "␠"
+│  └─ Semi [75..76) ";"  trivia: Whitespace "␉"
+└─ EndOfInput [112..112) ""  trivia: Whitespace "␊␊" Comment "//␠comment␠at␠end␠without␠newline" Whitespace "␊"
 --- diagnostics

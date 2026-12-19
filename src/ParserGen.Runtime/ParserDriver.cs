@@ -66,28 +66,39 @@ public static class ParserDriver
             return UsageError(stderr, $"input file not found: {inputPath}");
 
         SyntaxTree tree = parse(source);
-        if (!quiet)
-            stdout.Write(tree.Dump());
+        if (!quiet) { tree.Dump(stdout); }
         string name = text != null ? "<text>" : inputPath is null or "-" ? "<stdin>" : inputPath;
+
+        if (tree.Diagnostics.Count > 0)
+        {
+            stdout.WriteLine();
+        }
         foreach (Diagnostic d in tree.Diagnostics)
         {
             var (line, column) = LineColumn(source, d.Span.Start);
             stdout.WriteLine($"{name}({line},{column}): {d.Severity.ToString().ToLowerInvariant()} {d.Id}: {d.Message}");
         }
         if (quiet && tree.Diagnostics.Count == 0)
+        {
             stdout.WriteLine("ok");
+        }
         return tree.Diagnostics.Count == 0 ? 0 : 1;
     }
 
     private static (int Line, int Column) LineColumn(string source, int offset)
     {
-        int line = 1, column = 1;
-        for (int i = 0; i < offset && i < source.Length; i++)
+        offset = Math.Clamp(offset, 0, source.Length);
+        int line = 1;
+        int lineStart = 0;
+        int newline = source.IndexOf('\n');
+        while (newline >= 0 && newline < offset)
         {
-            if (source[i] == '\n') { line++; column = 1; }
-            else column++;
+            line++;
+            lineStart = newline + 1;
+            newline = source.IndexOf('\n', lineStart);
         }
-        return (line, column);
+
+        return (line, offset - lineStart + 1);
     }
 
     private static int UsageError(TextWriter stderr, string message)

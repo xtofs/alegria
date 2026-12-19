@@ -1,64 +1,64 @@
 Program [0..136)
 ├─ PrintStmt [0..85)
-│  ├─ Print [61..66) "print"  trivia: Comment "// operators: unary minus binds tightest, then * /, then + -" Whitespace "\n"
+│  ├─ Print [61..66) "print"  trivia: Comment "//␠operators:␠unary␠minus␠binds␠tightest,␠then␠*␠/,␠then␠+␠-" Whitespace "␊"
 │  ├─ BinaryExpr [66..84)
 │  │  ├─ BinaryExpr [66..76)
 │  │  │  ├─ PrimaryExpr [66..68)
-│  │  │  │  └─ Number [67..68) "1"  trivia: Whitespace " "
-│  │  │  ├─ Plus [69..70) "+"  trivia: Whitespace " "
+│  │  │  │  └─ Number [67..68) "1"  trivia: Whitespace "␠"
+│  │  │  ├─ Plus [69..70) "+"  trivia: Whitespace "␠"
 │  │  │  └─ BinaryExpr [70..76)
 │  │  │     ├─ PrimaryExpr [70..72)
-│  │  │     │  └─ Number [71..72) "2"  trivia: Whitespace " "
-│  │  │     ├─ Star [73..74) "*"  trivia: Whitespace " "
+│  │  │     │  └─ Number [71..72) "2"  trivia: Whitespace "␠"
+│  │  │     ├─ Star [73..74) "*"  trivia: Whitespace "␠"
 │  │  │     └─ PrimaryExpr [74..76)
-│  │  │        └─ Number [75..76) "3"  trivia: Whitespace " "
-│  │  ├─ Minus [77..78) "-"  trivia: Whitespace " "
+│  │  │        └─ Number [75..76) "3"  trivia: Whitespace "␠"
+│  │  ├─ Minus [77..78) "-"  trivia: Whitespace "␠"
 │  │  └─ BinaryExpr [78..84)
 │  │     ├─ PrimaryExpr [78..80)
-│  │     │  └─ Number [79..80) "4"  trivia: Whitespace " "
-│  │     ├─ Slash [81..82) "/"  trivia: Whitespace " "
+│  │     │  └─ Number [79..80) "4"  trivia: Whitespace "␠"
+│  │     ├─ Slash [81..82) "/"  trivia: Whitespace "␠"
 │  │     └─ PrimaryExpr [82..84)
-│  │        └─ Number [83..84) "5"  trivia: Whitespace " "
+│  │        └─ Number [83..84) "5"  trivia: Whitespace "␠"
 │  └─ Semi [84..85) ";"
 ├─ PrintStmt [85..107)
-│  ├─ Print [86..91) "print"  trivia: Whitespace "\n"
+│  ├─ Print [86..91) "print"  trivia: Whitespace "␊"
 │  ├─ BinaryExpr [91..106)
 │  │  ├─ PrefixExpr [91..94)
-│  │  │  ├─ Minus [92..93) "-"  trivia: Whitespace " "
+│  │  │  ├─ Minus [92..93) "-"  trivia: Whitespace "␠"
 │  │  │  └─ PrimaryExpr [93..94)
 │  │  │     └─ Ident [93..94) "x"
-│  │  ├─ Star [95..96) "*"  trivia: Whitespace " "
+│  │  ├─ Star [95..96) "*"  trivia: Whitespace "␠"
 │  │  └─ ParenExpr [96..106)
-│  │     ├─ LParen [97..98) "("  trivia: Whitespace " "
+│  │     ├─ LParen [97..98) "("  trivia: Whitespace "␠"
 │  │     ├─ BinaryExpr [98..105)
 │  │     │  ├─ PrimaryExpr [98..99)
 │  │     │  │  └─ Ident [98..99) "y"
-│  │     │  ├─ Plus [100..101) "+"  trivia: Whitespace " "
+│  │     │  ├─ Plus [100..101) "+"  trivia: Whitespace "␠"
 │  │     │  └─ PrimaryExpr [101..105)
-│  │     │     └─ Number [102..105) "2.5"  trivia: Whitespace " "
+│  │     │     └─ Number [102..105) "2.5"  trivia: Whitespace "␠"
 │  │     └─ RParen [105..106) ")"
 │  └─ Semi [106..107) ";"
 ├─ PrintStmt [107..124)
-│  ├─ Print [108..113) "print"  trivia: Whitespace "\n"
+│  ├─ Print [108..113) "print"  trivia: Whitespace "␊"
 │  ├─ BinaryExpr [113..123)
 │  │  ├─ BinaryExpr [113..119)
 │  │  │  ├─ PrimaryExpr [113..115)
-│  │  │  │  └─ Number [114..115) "1"  trivia: Whitespace " "
-│  │  │  ├─ Minus [116..117) "-"  trivia: Whitespace " "
+│  │  │  │  └─ Number [114..115) "1"  trivia: Whitespace "␠"
+│  │  │  ├─ Minus [116..117) "-"  trivia: Whitespace "␠"
 │  │  │  └─ PrimaryExpr [117..119)
-│  │  │     └─ Number [118..119) "2"  trivia: Whitespace " "
-│  │  ├─ Minus [120..121) "-"  trivia: Whitespace " "
+│  │  │     └─ Number [118..119) "2"  trivia: Whitespace "␠"
+│  │  ├─ Minus [120..121) "-"  trivia: Whitespace "␠"
 │  │  └─ PrimaryExpr [121..123)
-│  │     └─ Number [122..123) "3"  trivia: Whitespace " "
+│  │     └─ Number [122..123) "3"  trivia: Whitespace "␠"
 │  └─ Semi [123..124) ";"
 ├─ PrintStmt [124..135)
-│  ├─ Print [125..130) "print"  trivia: Whitespace "\n"
+│  ├─ Print [125..130) "print"  trivia: Whitespace "␊"
 │  ├─ PrefixExpr [130..134)
-│  │  ├─ Minus [131..132) "-"  trivia: Whitespace " "
+│  │  ├─ Minus [131..132) "-"  trivia: Whitespace "␠"
 │  │  └─ PrefixExpr [132..134)
 │  │     ├─ Minus [132..133) "-"
 │  │     └─ PrimaryExpr [133..134)
 │  │        └─ Number [133..134) "4"
 │  └─ Semi [134..135) ";"
-└─ EndOfInput [136..136) ""  trivia: Whitespace "\n"
+└─ EndOfInput [136..136) ""  trivia: Whitespace "␊"
 --- diagnostics

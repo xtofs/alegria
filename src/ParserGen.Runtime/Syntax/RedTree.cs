@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 
 namespace ParserGen;
@@ -128,13 +129,29 @@ public sealed class SyntaxNode
     /// per token with its kind, span and text, and trivia on the token it leads. Uses the tree's
     /// <see cref="GrammarInfo"/> for names when there is one.
     /// </summary>
+    [Obsolete("Use Dump(TextWriter, GrammarInfo?) instead for less allocations.")]
     public string Dump(GrammarInfo? info = null)
     {
         info ??= Tree?.Info;
-        var sb = new StringBuilder();
-        AppendNodeLine(sb, this, info);
-        DumpChildren(this, string.Empty, info, sb);
-        return sb.ToString();
+        var writer = new StringWriter();
+        AppendNodeLine(writer, this, info);
+        DumpChildren(this, string.Empty, info, writer);
+        return writer.ToString();
+    }
+
+    /// <summary>
+    /// Write the subtree as an ASCII-art tree (box-drawing branches, after Andrew Lock's
+    /// "Creating an ASCII-art tree in C#"): one line per node with its kind and full span, one
+    /// per token with its kind, span and text, and trivia on the token it leads. Uses the tree's
+    /// <see cref="GrammarInfo"/> for names when there is one.
+    /// <param name="writer">The writer to which the tree is written.</param>
+    /// <param name="info">Grammar information used for kind names, or the tree's grammar information when omitted.</param>
+    /// </summary>
+    public void Dump(TextWriter writer, GrammarInfo? info = null)
+    {
+        info ??= Tree?.Info;
+        AppendNodeLine(writer, this, info);
+        DumpChildren(this, string.Empty, info, writer);
     }
 
     private const string Branch = "\u251C\u2500 ";     // "├─ "
@@ -142,45 +159,59 @@ public sealed class SyntaxNode
     private const string Pipe = "\u2502  ";            // "│  "
     private const string Space = "   ";                // "   "
 
-    private static void DumpChildren(SyntaxNode node, string indent, GrammarInfo? info, StringBuilder sb)
+    private static void DumpChildren(SyntaxNode node, string indent, GrammarInfo? info, TextWriter writer)
     {
         ChildSyntaxList children = node.ChildNodesAndTokens();
         for (int i = 0; i < children.Count; i++)
         {
             bool isLast = i == children.Count - 1;
             SyntaxElement child = children[i];
-            sb.Append(indent).Append(isLast ? LastBranch : Branch);
+            writer.Write(indent);
+            writer.Write(isLast ? LastBranch : Branch);
             if (child.IsNode)
             {
-                AppendNodeLine(sb, child.AsNode!, info);
-                DumpChildren(child.AsNode!, indent + (isLast ? Space : Pipe), info, sb);
+                AppendNodeLine(writer, child.AsNode!, info);
+                DumpChildren(child.AsNode!, indent + (isLast ? Space : Pipe), info, writer);
             }
             else
             {
-                AppendTokenLine(sb, child.AsToken, info);
+                AppendTokenLine(writer, child.AsToken, info);
             }
         }
     }
 
-    private static void AppendNodeLine(StringBuilder sb, SyntaxNode node, GrammarInfo? info) =>
-        sb.Append(info?.NodeKindName(node.Kind) ?? node.Kind.ToString())
-          .Append(' ').Append(node.FullSpan).Append('\n');
-
-    private static void AppendTokenLine(StringBuilder sb, SyntaxToken token, GrammarInfo? info)
+    private static void AppendNodeLine(TextWriter writer, SyntaxNode node, GrammarInfo? info)
     {
-        sb.Append(info?.TokenKindName(token.Kind) ?? token.Kind.ToString())
-          .Append(' ').Append(token.Span);
+        writer.Write(info?.NodeKindName(node.Kind) ?? node.Kind.ToString());
+        writer.Write(' ');
+        writer.Write(node.FullSpan);
+        writer.WriteLine();
+    }
+
+    private static void AppendTokenLine(TextWriter writer, SyntaxToken token, GrammarInfo? info)
+    {
+        writer.Write(info?.TokenKindName(token.Kind) ?? token.Kind.ToString());
+        writer.Write(' ');
+        writer.Write(token.Span);
         if (token.IsMissing)
-            sb.Append(" missing");
+        { writer.Write(" missing"); }
         else
-            sb.Append(' ').Append(Quote(token.Text));
+        {
+            writer.Write(' ');
+            writer.Write(Quote(token.Text));
+        }
         if (token.Green.LeadingTrivia.Length > 0)
         {
-            sb.Append("  trivia:");
+            writer.Write("  trivia:");
             foreach (GreenTrivia t in token.Green.LeadingTrivia)
-                sb.Append(' ').Append(info?.TokenKindName(t.Kind) ?? t.Kind.ToString()).Append(' ').Append(Quote(t.Text));
+            {
+                writer.Write(' ');
+                writer.Write(info?.TokenKindName(t.Kind) ?? t.Kind.ToString());
+                writer.Write(' ');
+                writer.Write(Quote(t.Text));
+            }
         }
-        sb.Append('\n');
+        writer.WriteLine();
     }
 
     // private static string Quote(string text) =>
@@ -379,6 +410,15 @@ public sealed class SyntaxTree
     /// <summary>Names and kinds of the grammar.</summary>
     public GrammarInfo Info { get; }
 
-    /// <summary>Prints the tree; see <see cref="SyntaxNode.Dump"/>.</summary>
+
+
+    /// <summary>Prints the tree; see <see cref="SyntaxNode.Dump(GrammarInfo?)"/>.</summary>
+    [Obsolete("Use Dump(TextWriter) instead for less allocations.")]
     public string Dump() => Root.Dump(Info);
+
+    /// <summary>
+    /// Writes the tree to <paramref name="writer"/>; see <see cref="SyntaxNode.Dump(TextWriter, GrammarInfo?)"/>.
+    /// </summary>
+    /// <param name="writer"></param>
+    public void Dump(TextWriter writer) => Root.Dump(writer, Info);
 }
