@@ -141,44 +141,11 @@ public class GrammarPrinterTests
         Snapshot.Match(GrammarPrinter.Dump(GrammarInterpreter.Create<JsonParser>().Analysis), "Ir.Json");
 
     [Fact]
-    public void Driver_prints_the_ir_for_dash_dash_ir()
+    public void Interpreter_dumps_the_ir()
     {
         GrammarInterpreter json = GrammarInterpreter.Create<JsonParser>();
         var stdout = new System.IO.StringWriter { NewLine = "\n" };
-        int exit = ParserDriver.Run(json.Parse, ["--ir"], System.IO.TextReader.Null, stdout, System.IO.TextWriter.Null, json.DumpGrammar);
-        Assert.Equal(0, exit);
+        json.DumpGrammar(stdout);
         Assert.StartsWith("Grammar Demo.Json.JsonParser  start: Document\n", stdout.ToString());
-    }
-
-    [Fact]
-    public void Driver_without_a_grammar_rejects_dash_dash_ir()
-    {
-        var stderr = new System.IO.StringWriter();
-        int exit = ParserDriver.Run(HandWrittenCalcParser.Parse, ["--ir"], System.IO.TextReader.Null, System.IO.TextWriter.Null, stderr);
-        Assert.Equal(2, exit);
-        Assert.Contains("--ir needs a grammar", stderr.ToString());
-    }
-}
-
-public class DriverEventsTests
-{
-    [Fact]
-    public void Driver_prints_the_event_buffer_for_dash_dash_events()
-    {
-        var stdout = new System.IO.StringWriter { NewLine = "\n" };
-        int exit = ParserDriver.Run(HandWrittenCalcParser.Parse, ["--text", "print 1;", "--events"], System.IO.TextReader.Null, stdout,
-            System.IO.TextWriter.Null, dumpGrammar: null,
-            (string source, out EventBuffer events) => HandWrittenCalcParser.Parse(CalcLexer.Lex(source), out events));
-        Assert.Equal(0, exit);
-        Assert.StartsWith("0: Start Program\n1: Start PrintStmt\n2: Token Print #0 \"print\"\n", stdout.ToString());
-    }
-
-    [Fact]
-    public void Driver_without_an_event_parser_rejects_dash_dash_events()
-    {
-        var stderr = new System.IO.StringWriter();
-        int exit = ParserDriver.Run(HandWrittenCalcParser.Parse, ["--text", "print 1;", "--events"], System.IO.TextReader.Null, System.IO.TextWriter.Null, stderr);
-        Assert.Equal(2, exit);
-        Assert.Contains("--events needs a parser", stderr.ToString());
     }
 }

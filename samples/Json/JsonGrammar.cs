@@ -37,11 +37,11 @@ public partial class JsonLexer
     private static partial Regex Whitespace();
 }
 
-/// <summary>The JSON grammar in the internal DSL. Runs on the interpreter until M5/M6.</summary>
+/// <summary>The JSON grammar in the internal DSL. The build generates JsonParser from it; the interpreter can run it too.</summary>
 [Parser<JsonLexer>]
 public partial class JsonParser : Grammar<JsonToken>
 {
-    static Rule Document => Value + EndOfInput;
+    static Rule Document => Value.As("Value") + EndOfInput;
     static Rule Value    => Hidden(Object | Array | Token(String) | Token(Number) | Token(True) | Token(False) | Token(Null)).Label("value");
     static Rule Object   => Token(LBrace) + SeparatedBy(Member, Token(Comma)).As("Members") + Token(RBrace);
     static Rule Member   => Token(String, "Key") + Token(Colon) + Value.As("Value");

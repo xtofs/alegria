@@ -109,6 +109,12 @@ internal sealed class ParserEmitter
         _w.Line("/// <summary>Lexes and parses <paramref name=\"source\"/>. Never throws on bad input.</summary>");
         _w.Line($"public static global::Alegria.SyntaxTree Parse(string source) => Parse({_target.Lexer}.Lex(source), out _);");
         _w.Line();
+        _w.Line("/// <summary>A lazy ReadSource → Lex → Parse pipeline over <paramref name=\"input\"/>; nothing runs until a stage is read.</summary>");
+        _w.Line($"public static global::Alegria.ParsePipeline Pipeline(global::Alegria.SourceInput input) => new(input, {_target.Lexer}.Lex, Parse, SyntaxInfo);");
+        _w.Line();
+        _w.Line("/// <summary>A lazy pipeline over source text given in code.</summary>");
+        _w.Line("public static global::Alegria.ParsePipeline Pipeline(string source) => Pipeline(global::Alegria.SourceInput.FromText(source));");
+        _w.Line();
         _w.Line("/// <summary>Parses a token buffer.</summary>");
         _w.Line("public static global::Alegria.SyntaxTree Parse(global::Alegria.TokenBuffer tokens) => Parse(tokens, out _);");
         _w.Line();

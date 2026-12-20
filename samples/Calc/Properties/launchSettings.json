@@ -29,6 +29,11 @@
       "commandName": "Project",
       "commandLineArgs": "inputs/valid/precedence.calc --eval",
       "workingDirectory": "."
+    },
+    "Calc: tokens of basic.calc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/valid/basic.calc --tokens",
+      "workingDirectory": "."
     }
   }
 }

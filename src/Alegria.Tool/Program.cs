@@ -78,12 +78,42 @@ internal static class Program
             return Fail($"several parsers found, pick one with --parser: {string.Join(", ", parsers.Select(p => p.DeclaringType!.Name))}");
         }
 
-        var forwarded = new List<string>();
-        if (text != null) { forwarded.Add("--text"); forwarded.Add(text); }
-        else if (inputPath != null) forwarded.Add(inputPath);
-        if (quiet) forwarded.Add("--quiet");
-        return ParserDriver.Run(source => (SyntaxTree)parse.Invoke(null, [source])!, forwarded.ToArray(),
-            Console.In, Console.Out, Console.Error);
+        string name, source;
+        if (text != null)
+        {
+            (name, source) = ("<text>", text);
+        }
+        else if (inputPath is null or "-")
+        {
+            (name, source) = ("<stdin>", Console.In.ReadToEnd());
+        }
+        else if (File.Exists(inputPath))
+        {
+            (name, source) = (inputPath, File.ReadAllText(inputPath));
+        }
+        else
+        {
+            return Fail($"input file not found: {inputPath}");
+        }
+
+        var tree = (SyntaxTree)parse.Invoke(null, [source])!;
+        if (!quiet)
+        {
+            tree.Dump(Console.Out);
+        }
+        if (tree.Diagnostics.Count > 0)
+        {
+            Console.WriteLine();
+        }
+        foreach (Diagnostic d in tree.Diagnostics)
+        {
+            Console.WriteLine(d.Format(name, source));
+        }
+        if (quiet && tree.Diagnostics.Count == 0)
+        {
+            Console.WriteLine("ok");
+        }
+        return tree.Diagnostics.Count == 0 ? 0 : 1;
     }
 
     private static List<MethodInfo> FindParsers(Assembly assembly)

@@ -17,3 +17,26 @@ public readonly record struct TextSpan(int Start, int Length)
     /// <inheritdoc/>
     public override string ToString() => $"[{Start}..{End})";
 }
+
+/// <summary>A 1-based line and column in a source text.</summary>
+public readonly record struct LinePosition(int Line, int Column)
+{
+    /// <summary>The line and column of <paramref name="offset"/> in <paramref name="text"/>; lines end at '\n'.</summary>
+    public static LinePosition Of(string text, int offset)
+    {
+        System.ArgumentNullException.ThrowIfNull(text);
+        offset = System.Math.Clamp(offset, 0, text.Length);
+        int line = 1, lineStart = 0;
+        int newline = text.IndexOf('\n');
+        while (newline >= 0 && newline < offset)
+        {
+            line++;
+            lineStart = newline + 1;
+            newline = text.IndexOf('\n', lineStart);
+        }
+        return new LinePosition(line, offset - lineStart + 1);
+    }
+
+    /// <inheritdoc/>
+    public override string ToString() => $"({Line},{Column})";
+}

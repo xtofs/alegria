@@ -24,6 +24,16 @@
       "commandName": "Project",
       "commandLineArgs": "inputs/broken/stray-operator.mc --events",
       "workingDirectory": "."
+    },
+    "MiniC: outline of structs.mc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/valid/structs.mc --outline",
+      "workingDirectory": "."
+    },
+    "MiniC: outline of broken/mixed-statements.mc": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/broken/mixed-statements.mc --outline",
+      "workingDirectory": "."
     }
   }
 }

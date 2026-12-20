@@ -20,7 +20,8 @@ Grammar Demo.Json.JsonParser  start: Document
 │  │  ├─ FIRST  { '{', '[', 'true', 'false', 'null', String, Number }
 │  │  ├─ FOLLOW { }
 │  │  └─ Seq
-│  │     ├─ Rule Value
+│  │     ├─ As "Value"
+│  │     │  └─ Rule Value
 │  │     └─ EndOfInput
 │  ├─ Value  (hidden, label "value")
 │  │  ├─ FIRST  { '{', '[', 'true', 'false', 'null', String, Number }

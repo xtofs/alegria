@@ -37,7 +37,7 @@ This document specifies a .NET framework that turns a grammar written in an inte
 | `Alegria.Tool` | net8.0 | `dotnet alegria` CLI: `eject`, `dump-ir`, `trace` | `Alegria.External`, `Alegria.Interpreter` |
 | `Alegria.Tests` | net8.0 | Unit, snapshot, differential and fuzz tests | all |
 | `Alegria.Benchmarks` | net8.0 | BenchmarkDotNet suites for lexer back-ends and parsing | `Alegria.Runtime`, samples |
-| `samples/Calc`, `samples/Json`, `samples/MiniC` | net8.0 | Reference grammars of growing size; MiniC exercises recovery, Pratt and lexer modes | `Alegria.Runtime` + generator |
+| `samples/Calc`, `samples/Json`, `samples/MiniC` | net8.0 | Reference grammars of growing size, written to be read (samples/README.md); MiniC exercises recovery, Pratt and lexer modes | `Alegria.Runtime` + generator, System.CommandLine |
 
 Packaging: one NuGet package `Alegria` containing the runtime as a lib and the generator under `analyzers/dotnet/cs`. `Alegria.Grammar` and `Alegria.External` are compiled into the generator assembly (Roslyn loads no transitive dependencies for analyzers).
 
@@ -119,6 +119,11 @@ This is the rowan/rust-analyzer event model including `Precede` (forward parents
 **Tree**: `GreenNode(ushort kind, int width, GreenElement[] children)` and `GreenToken(ushort kind, int width, trivia)` are immutable and store widths only (D7). `SyntaxNode` (red) wraps a green node with parent and absolute offset, created lazily. `SyntaxTree` holds source, root, token buffer and the diagnostics list. Missing tokens are zero-width `GreenToken`s with the Missing flag; skipped tokens live in an `Error` node.
 
 **Diagnostics**: `Diagnostic(string Id, Severity, TextSpan Span, string Message)`. Message templates live in one resource table keyed by id.
+`Diagnostic.Format(sourceName, source)` prints `name(line,column): severity id: message`, using `LinePosition.Of(text, offset)` (1-based).
+
+**Pipeline**: `ParsePipeline` holds the stages ReadSource → Lex → Parse of one input as lazy, cached properties: `Source`, `Tokens`, `Tree` (and `Events`, `Diagnostics`, a by-product of parsing). Reading a stage runs the earlier ones once; later reads reuse the results, so asking for the tokens after the tree does not lex again. `SourceInput` names the input and reads it when first needed (`FromText`, `FromFile`, `FromReader`). `Then(tree => ...)` adds a stage of the user's own (an evaluator, a converter) as a `ParsePipeline<TResult>` whose `Result` is computed once. `Stages` tells which stages have run without running more, and is the pipeline's debugger display. Generated parsers create one with `XParser.Pipeline(SourceInput)` or `XParser.Pipeline(string)`; the interpreter with `GrammarInterpreter.Pipeline(SourceInput)`. Not thread-safe.
+
+There is no command-line driver in the runtime: each sample has its own `Main`, and the tool its own argument handling.
 
 ## 5. Internal DSL: token declarations
 
@@ -303,7 +308,8 @@ partial class CalcLexer
 
 The generator emits into the user’s partial parser class (which inherits `ParserBase` through `Grammar<T>`):
 
-- `public static SyntaxTree Parse(string source)` and `Parse(TokenBuffer tokens)`.
+- `public static SyntaxTree Parse(string source)`, `Parse(TokenBuffer tokens)` and `Parse(TokenBuffer tokens, out EventBuffer events)`.
+- `public static ParsePipeline Pipeline(SourceInput input)` and `Pipeline(string source)` (section 4).
 - One `private void Parse<Rule>(in TokenSet recovery)` per rule, plus `ParseX(int minPower, in TokenSet recovery)` for Pratt rules.
 - The `SyntaxKind` enum (one member per rule, `Node(...)` and Pratt node), `RuleId` enum, and the static `TokenSet` fields from analysis.
 - `partial void OnEnter(RuleId id); partial void OnExit(RuleId id);`.

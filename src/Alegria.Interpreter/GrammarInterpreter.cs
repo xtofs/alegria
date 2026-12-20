@@ -48,32 +48,11 @@ public sealed class GrammarInterpreter
     /// <summary>Writes the grammar IR as an ASCII-art tree (what <c>--ir</c> prints).</summary>
     public void DumpGrammar(TextWriter writer) => GrammarPrinter.Dump(Analysis, writer);
 
-    /// <summary>
-    /// Command-line entry point for a grammar run on the interpreter, with <c>--ir</c> and <c>--events</c> support:
-    /// <c>static int Main(string[] args) =&gt; GrammarInterpreter.Run&lt;JsonParser&gt;(args);</c>
-    /// </summary>
-    public static int Run<TParser>(string[] args)
-    {
-        GrammarInterpreter grammar;
-        try
-        {
-            grammar = Create<TParser>();
-        }
-        catch (GrammarException e)
-        {
-            Console.Error.WriteLine(e.Message);
-            return 3;
-        }
-        foreach (GrammarDiagnostic d in grammar.Diagnostics)
-        {
-            Console.Error.WriteLine($"{typeof(TParser).Name}: {d}");
-        }
-        return ParserDriver.Run(grammar.Parse, args, Console.In, Console.Out, Console.Error, grammar.DumpGrammar,
-            (string source, out EventBuffer events) => grammar.Parse(grammar.Lex(source), out events));
-    }
-
     /// <summary>Kind names and display names of the grammar.</summary>
     public GrammarInfo Info => _compiled.Info;
+
+    /// <summary>A lazy ReadSource → Lex → Parse pipeline, like the one a generated parser's <c>Pipeline</c> returns.</summary>
+    public ParsePipeline Pipeline(SourceInput input) => new(input, Lex, Parse, Info);
 
     /// <summary>Lexes <paramref name="source"/>.</summary>
     public TokenBuffer Lex(string source) => _lexer.Lex(source ?? throw new ArgumentNullException(nameof(source)));

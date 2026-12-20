@@ -45,8 +45,7 @@ public sealed class CalcEvaluator : CalcSyntaxVisitor<double>
     public override double VisitLetStmt(LetStmtSyntax node)
     {
         double value = Visit(node.Value);
-        if (!node.Name.IsMissing)
-            _variables[node.Name.Text] = value;
+        if (!node.Name.IsMissing) { _variables[node.Name.Text] = value; }
         return value;
     }
 

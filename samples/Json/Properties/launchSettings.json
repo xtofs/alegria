@@ -19,6 +19,16 @@
       "commandName": "Project",
       "commandLineArgs": "inputs/broken/missing-comma.json --events",
       "workingDirectory": "."
+    },
+    "Json: nested.json as .NET values": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/valid/nested.json --value",
+      "workingDirectory": "."
+    },
+    "Json: missing-comma.json on the interpreter": {
+      "commandName": "Project",
+      "commandLineArgs": "inputs/broken/missing-comma.json --interpret",
+      "workingDirectory": "."
     }
   }
 }

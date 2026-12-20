@@ -1,10 +1,10 @@
 === empty-array
 DocumentSyntax [0..2)
-  ~ ArraySyntax [0..2)
+  .Value = ArraySyntax [0..2)
     .Items = list(0) separators: none
 === nested
 DocumentSyntax [0..154)
-  ~ ObjectSyntax [0..153)
+  .Value = ObjectSyntax [0..153)
     .Members = list(5) separators: Comma "," Comma "," Comma "," Comma ","
       [0] MemberSyntax [1..21)
         .Key = String ""name""
@@ -41,5 +41,7 @@ DocumentSyntax [0..154)
           .Items = list(0) separators: none
 === scalar
 DocumentSyntax [0..2)
+  .Value = Number "42"
 === strings
 DocumentSyntax [0..22)
+  .Value = String ""esc \" \\ \u00e9 \n""

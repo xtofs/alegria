@@ -16,6 +16,12 @@ namespace Demo.Calc
         /// <summary>Lexes and parses <paramref name="source"/>. Never throws on bad input.</summary>
         public static global::Alegria.SyntaxTree Parse(string source) => Parse(global::Demo.Calc.CalcLexer.Lex(source), out _);
 
+        /// <summary>A lazy ReadSource → Lex → Parse pipeline over <paramref name="input"/>; nothing runs until a stage is read.</summary>
+        public static global::Alegria.ParsePipeline Pipeline(global::Alegria.SourceInput input) => new(input, global::Demo.Calc.CalcLexer.Lex, Parse, SyntaxInfo);
+
+        /// <summary>A lazy pipeline over source text given in code.</summary>
+        public static global::Alegria.ParsePipeline Pipeline(string source) => Pipeline(global::Alegria.SourceInput.FromText(source));
+
         /// <summary>Parses a token buffer.</summary>
         public static global::Alegria.SyntaxTree Parse(global::Alegria.TokenBuffer tokens) => Parse(tokens, out _);
 

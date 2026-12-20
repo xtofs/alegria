@@ -13,4 +13,7 @@
     <!-- The generator emits the lexer (M5); parsing runs on the interpreter until it emits parse methods (M6). -->
     <ProjectReference Include="..\..\src\Alegria.Interpreter\Alegria.Interpreter.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
+  </ItemGroup>
 </Project>

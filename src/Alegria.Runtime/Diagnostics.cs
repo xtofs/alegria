@@ -26,6 +26,18 @@ public sealed record Diagnostic(string Id, Severity Severity, TextSpan Span, str
 {
     /// <inheritdoc/>
     public override string ToString() => $"{Id} {Span}: {Message}";
+
+    /// <summary>
+    /// Formats the diagnostic the way compilers print them, with a 1-based line and column:
+    /// <c>input.calc(3,7): error AL1002: expected ';'</c>.
+    /// </summary>
+    /// <param name="sourceName">The file name or a placeholder such as <c>&lt;text&gt;</c>.</param>
+    /// <param name="source">The source text the span points into.</param>
+    public string Format(string sourceName, string source)
+    {
+        LinePosition at = LinePosition.Of(source, Span.Start);
+        return $"{sourceName}({at.Line},{at.Column}): {Severity.ToString().ToLowerInvariant()} {Id}: {Message}";
+    }
 }
 
 /// <summary>Ids of the diagnostics the runtime reports in <see cref="SyntaxTree.Diagnostics"/>.</summary>
