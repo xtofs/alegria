@@ -96,24 +96,59 @@ These go into `src/Alegria.Runtime/Alegria.Runtime.csproj` before you publish. T
    run and read the failing step; the same commands run locally (`dotnet build Alegria.slnx`,
    `dotnet test --project tests/Alegria.Tests`).
 
-## 4. Create the nuget.org account and an API key
+## 4. Create the nuget.org account
 
 1. Sign in at https://www.nuget.org with a Microsoft account (or create one). Verify your email.
-2. Click your name, then **API Keys**, then **Create**.
-3. Fill in:
-   - **Key Name**: `alegria-github-actions`
-   - **Select Scopes**: *Push new packages and package versions*
-   - **Select Packages**, **Glob Pattern**: `Alegria*` (the first push of a new id needs a glob
-     pattern, because the package does not exist yet)
-   - **Expires In**: the default of 365 days is fine. Write the date down; a new key is needed after it.
-4. Click **Create** and **copy the key now**. nuget.org shows it once.
-5. Treat the key like a password: never put it in a file in the repository, in a chat, or in an issue.
+2. Note your **profile name**: click your name at the top right; it is the name in the address of your
+   profile page (`nuget.org/profiles/NAME`). It is **not** your email address. You need it in step 5.
 
-## 5. Give the key to GitHub Actions
+## 5. Let GitHub publish without a stored key (Trusted Publishing)
 
-1. In your GitHub repository: **Settings**, **Secrets and variables**, **Actions**,
-   **New repository secret**.
-2. Name: `NUGET_API_KEY` (exactly this; `release.yml` uses it). Secret: paste the key. **Add secret**.
+nuget.org recommends *Trusted Publishing* over API keys, and the release workflow uses it. A long-lived API key is
+a password that sits in GitHub and can leak. With Trusted Publishing you tell nuget.org once "the
+workflow `release.yml` in my repository `alegria` may publish my packages". When the workflow runs,
+GitHub vouches for it, and nuget.org hands the workflow an API key that **expires after one hour**.
+There is nothing secret to store except your profile name.
+
+1. On nuget.org click your name, then **Trusted Publishing**, then add a policy:
+   - **Repository Owner**: your GitHub user name (or organization).
+   - **Repository**: `alegria`
+   - **Workflow File**: `release.yml` (the file name only, not the folder)
+   - **Environment**: leave empty.
+   - **Package owner**: you.
+   - **Scopes**: allow publishing *new packages* and *new versions*, with the glob pattern `Alegria*`.
+2. In your GitHub repository: **Settings**, **Secrets and variables**, **Actions**,
+   **New repository secret**. Name `NUGET_USER`, value your nuget.org profile name from step 4. (It is not
+   really secret; the workflow only reads it from there.)
+
+Notes:
+- A policy for a **private** repository is active for 7 days and becomes permanent after the first
+  successful login of the workflow. For a public repository this does not matter.
+- The workflow already has the permission this needs (`id-token: write`); you change nothing in it.
+
+### If the first publish is refused
+
+The nuget.org documentation does not say outright whether the very first version of a brand-new
+package id can be pushed through Trusted Publishing. The policy scope "new packages" in step 1 is
+meant for that, so try it first. If the `Release` workflow fails at the push step with a message that
+you are not allowed to create the package (the login step itself succeeded), use a one-time API key
+for just the first version:
+
+1. On nuget.org: your name, **API Keys**, **Create**. Key name `alegria-first-push`; scope *Push
+   new packages and package versions*; glob pattern `Alegria*`; **Expires In: 1 day**.
+2. Copy the key (it is shown once) and push the package from your machine, not from GitHub:
+
+   ```bash
+   scripts/test-package.sh
+   ```
+
+   ```bash
+   dotnet nuget push artifacts/Alegria.0.1.0-preview.1.nupkg --api-key PASTE_KEY_HERE --source https://api.nuget.org/v3/index.json
+   ```
+
+3. That version now exists, so do not tag it again. Use `preview.2` for the first workflow publish.
+4. **Delete the key right afterwards** (API Keys page, **Delete**), and never paste it into a file or
+   chat. From the second version on, Trusted Publishing does everything.
 
 ## 6. Publish
 
@@ -129,8 +164,8 @@ git push origin v0.1.0-preview.1
 ```
 
 That starts the `Release` workflow (Actions tab). It tests, packs, checks that the tag equals the
-package version (so `v0.1.0-preview.1` only publishes a package named `0.1.0-preview.1`), and pushes
-to nuget.org. If it is green, the package appears on https://www.nuget.org/packages/Alegria after a
+package version (so `v0.1.0-preview.1` only publishes a package named `0.1.0-preview.1`), asks
+nuget.org for a temporary key (Trusted Publishing) and pushes. If it is green, the package appears on https://www.nuget.org/packages/Alegria after a
 few minutes (it is validated first; you get an email). Search results can take up to an hour.
 
 If the workflow fails **before** the push step, fix the problem, move the tag
@@ -154,4 +189,4 @@ Then add the grammar from the README's first-grammar section and `dotnet run`.
 ## Later releases
 
 Change the version in `Directory.Build.props`, commit, push, wait for green CI, then tag and push the
-tag as in step 6. The key from step 4 is reused until it expires.
+tag as in step 6. Nothing expires: the policy from step 5 stays in place.

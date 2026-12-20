@@ -1,5 +1,8 @@
 # Publishes the NuGet package when you push a tag that starts with "v", for example v0.1.0-preview.1.
-# Needs the repository secret NUGET_API_KEY. See docs/publishing.md.
+# Uses nuget.org Trusted Publishing: no stored API key. GitHub proves to nuget.org which workflow is
+# running, and nuget.org hands back an API key that is valid for one hour. This needs a trusted
+# publishing policy on nuget.org (workflow file name: release.yml) and the repository secret
+# NUGET_USER (your nuget.org profile name). See docs/publishing.md.
 name: Release
 
 on:
@@ -9,6 +12,9 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # lets this job ask GitHub for an identity token for NuGet/login
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -29,4 +35,10 @@ jobs:
         with:
           name: package
           path: artifacts/*.nupkg
-      - run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+      # Run right before the push: the key it returns expires after one hour.
+      - name: NuGet login (temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}   # your nuget.org profile name, not your email address
+      - run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
