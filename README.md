@@ -354,7 +354,6 @@ which makes it a handy cross-check.
 | --- | --- |
 | [samples/README.md](samples/README.md) | The three samples and how to run them |
 | [docs/architecture.md](docs/architecture.md) | The specification: runtime, DSL, generation, recovery, typed trees, diagnostics catalogue, milestones |
-| [docs/m1-notes.md](docs/m1-notes.md) to [docs/m8-notes.md](docs/m8-notes.md) | What was decided and learned in each milestone |
 | [docs/benchmarks.md](docs/benchmarks.md) | Lexer and parser performance measurements |
 
 Diagnostic ids are listed in section 14 of the architecture document; `AL01xx` to `AL03xx` are mistakes in your lexer and grammar, reported while you build, and

@@ -13,7 +13,7 @@ namespace Alegria.Interpreter;
 /// <list type="bullet">
 /// <item>Rule: <c>Start</c>, body, <c>Complete</c> (no node for hidden and Pratt rules).</item>
 /// <item>Rule call: recovery = caller recovery ∪ SyncAt(rule); the caller's recovery already
-/// holds what follows the call (local follow, see docs/m2-notes.md).</item>
+/// holds what follows the call (local follow, see architecture section 10).</item>
 /// <item>Left recursion (rewritten): seed in the rule's node, then a <c>Precede</c> loop over the tail.</item>
 /// <item>Seq: element i gets recovery ∪ FIRST of every later element.</item>
 /// <item>Choice: first alternative whose FIRST contains the current token; else a nullable
