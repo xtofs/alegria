@@ -10,11 +10,4 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <!-- The version of the Alegria package. 0.x means the API may still change; the suffix makes
-         NuGet treat it as a prerelease, so nobody gets it by accident. To release 0.1.0 itself,
-         empty VersionSuffix. See docs/publishing.md. -->
-    <VersionPrefix>0.1.0</VersionPrefix>
-    <VersionSuffix>preview.1</VersionSuffix>
-  </PropertyGroup>
 </Project>

@@ -10,24 +10,31 @@ Where things are:
 | Thing | Where |
 | --- | --- |
 | The package definition (name, description, what goes in it) | `src/Alegria.Runtime/Alegria.Runtime.csproj` |
-| The version | `Directory.Build.props` (`VersionPrefix` and `VersionSuffix`) |
+| The version | The git tag (read by MinVer, configured in `src/Alegria.Runtime/Alegria.Runtime.csproj`) |
 | Build and test on every push | `.github/workflows/ci.yml` |
 | Publish when a tag is pushed | `.github/workflows/release.yml` |
 | Local test of the package | `scripts/test-package.sh` |
 
 ## Versions
 
-The first package is **`0.1.0-preview.1`**. Two things say "unstable" to NuGet users: the `0.` and the
+**The version of the package is the git tag.** There is no version number in any file to edit: the tool
+MinVer reads the newest tag that starts with `v`. The tag `v0.2.0` makes package version `0.2.0`, and
+`v0.2.0-preview.1` makes `0.2.0-preview.1`. The `release.yml` workflow refuses to publish if the two ever
+disagree.
+
+The first package is **`0.1.0-preview.1`**. Two things say "unstable" to NuGet users: the `0.` and a
 `-preview` suffix. Because of the suffix, nuget.org hides the package from people who do not tick
 *Include prerelease*, and `dotnet add package Alegria` does not pick it unless you pass `--prerelease`.
 That is what you want while the API can still change.
 
-| To release | `VersionPrefix` | `VersionSuffix` | Git tag |
-| --- | --- | --- | --- |
-| First preview | `0.1.0` | `preview.1` | `v0.1.0-preview.1` |
-| Another preview | `0.1.0` | `preview.2` | `v0.1.0-preview.2` |
-| 0.1.0 with no suffix | `0.1.0` | (empty) | `v0.1.0` |
-| Next minor release | `0.2.0` | (empty) | `v0.2.0` |
+| To release | Git tag | Package version |
+| --- | --- | --- |
+| A preview | `v0.2.0-preview.1`, then `v0.2.0-preview.2`, ... | the same without the `v` |
+| A stable version | `v0.2.0` | `0.2.0` |
+| A bug fix of that version | `v0.2.1` | `0.2.1` |
+
+A build between tags (your own `dotnet pack`, or CI) gets a version like `0.2.0-preview.0.5`: the tag's
+version plus the number of commits since. It is only ever published when you push a tag.
 
 A version can never be published twice, and nuget.org lets you *unlist* one but not delete it, so
 check the package locally (step 1) before you tag.
@@ -152,8 +159,8 @@ for just the first version:
 
 ## 6. Publish
 
-Check once more that `Directory.Build.props` has the version you want to publish and that everything
-is pushed and green on GitHub. Then tag the commit and push the tag:
+Check that everything you want in the release is committed, pushed, and green on GitHub (Actions tab).
+Then tag the commit and push the tag:
 
 ```bash
 git tag v0.1.0-preview.1
@@ -163,14 +170,22 @@ git tag v0.1.0-preview.1
 git push origin v0.1.0-preview.1
 ```
 
-That starts the `Release` workflow (Actions tab). It tests, packs, checks that the tag equals the
-package version (so `v0.1.0-preview.1` only publishes a package named `0.1.0-preview.1`), asks
-nuget.org for a temporary key (Trusted Publishing) and pushes. If it is green, the package appears on https://www.nuget.org/packages/Alegria after a
-few minutes (it is validated first; you get an email). Search results can take up to an hour.
+That starts the `Release` workflow (Actions tab), which does this in order:
 
-If the workflow fails **before** the push step, fix the problem, move the tag
-(`git tag -d v0.1.0-preview.1`, `git push origin :refs/tags/v0.1.0-preview.1`, tag again) and push it.
-If the push step itself succeeded, that version exists for good: bump to `preview.2`.
+1. **Test**: builds, runs all tests, and builds a fresh project from the package. If anything fails,
+   the workflow stops here and nothing is published.
+2. **Publish**: packs the package, checks that its version equals the tag, asks nuget.org for a
+   temporary key (Trusted Publishing), pushes the package, and creates a **GitHub Release** with
+   generated notes (the pull requests and commits since the last release) and the `.nupkg` attached.
+   A tag with a `-` in it, like `v0.1.0-preview.1`, is marked "pre-release" there.
+
+If it is green, the package appears on https://www.nuget.org/packages/Alegria after a few minutes (it is
+validated first; you get an email). Search results can take up to an hour.
+
+If the workflow fails **before** the push step, fix the problem, commit and push the fix, then move the tag
+to the new commit (`git tag -d v0.1.0-preview.1`, `git push origin :refs/tags/v0.1.0-preview.1`, tag again,
+push the tag). If the push step itself succeeded, that version exists for good: use the next number
+(`v0.1.0-preview.2`).
 
 ## 7. Check the published package
 
@@ -188,5 +203,27 @@ Then add the grammar from the README's first-grammar section and `dotnet run`.
 
 ## Later releases
 
-Change the version in `Directory.Build.props`, commit, push, wait for green CI, then tag and push the
-tag as in step 6. Nothing expires: the policy from step 5 stays in place.
+Once the first release has worked, this is the whole routine:
+
+1. Merge or push your changes to `main`, and wait until the **CI** run on GitHub is green.
+2. Pick the next version (see the table under *Versions*): a preview such as `v0.2.0-preview.1` while you
+   are still trying things out, or a stable one such as `v0.2.0`.
+3. Tag and push:
+
+   ```bash
+   git tag v0.2.0
+   ```
+
+   ```bash
+   git push origin v0.2.0
+   ```
+
+4. Watch the **Release** run in the Actions tab. When it is green, the new version is on nuget.org and on
+   the repository's **Releases** page, with notes generated for you.
+5. Optional: edit the GitHub Release to add a sentence for people, such as what to try.
+
+There is nothing else to edit, no key to renew (the policy from step 5 stays in place) and no version
+number in a file. To release something that is not ready for everyone, use a preview tag: people
+only get it if they ask for prereleases.
+
+If you only want to see what a release would produce, run `scripts/test-package.sh` first.

@@ -1,5 +1,11 @@
-# Publishes the NuGet package when you push a tag that starts with "v", for example v0.1.0-preview.1.
-# Uses nuget.org Trusted Publishing: no stored API key. GitHub proves to nuget.org which workflow is
+# Releases Alegria when you push a tag that starts with "v", for example v0.2.0 or v0.2.0-preview.1.
+# The package version is the tag (MinVer), so there is no version number to edit.
+#
+#   1. test    builds and runs all tests. If anything fails, nothing is published.
+#   2. publish packs, pushes to nuget.org, and creates a GitHub Release with generated notes and
+#              the .nupkg attached.
+#
+# nuget.org Trusted Publishing: no stored API key. GitHub proves to nuget.org which workflow is
 # running, and nuget.org hands back an API key that is valid for one hour. This needs a trusted
 # publishing policy on nuget.org (workflow file name: release.yml) and the repository secret
 # NUGET_USER (your nuget.org profile name). See docs/publishing.md.
@@ -10,31 +16,45 @@ on:
     tags: ["v*"]
 
 jobs:
-  publish:
+  test:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write   # lets this job ask GitHub for an identity token for NuGet/login
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # MinVer reads the tags
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
             8.0.x
             10.0.x
+      - run: dotnet build Alegria.slnx -c Release
       - run: dotnet test --project tests/Alegria.Tests -c Release
+      # Packs the package and builds a fresh project from it.
+      - run: scripts/test-package.sh
+
+  publish:
+    needs: test   # a failing test above stops the release here
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to create the GitHub Release
+      id-token: write   # lets this job ask GitHub for an identity token for NuGet/login
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
       - run: dotnet pack src/Alegria.Runtime -c Release -o artifacts
-      - name: Check that the tag matches the package version
+      - name: Check that the package version is the tag
         run: |
           pkg=$(ls artifacts/Alegria.*.nupkg | head -1)
           version=${pkg#artifacts/Alegria.}; version=${version%.nupkg}
           if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match package version $version (see Directory.Build.props)"; exit 1
+            echo "Tag ${GITHUB_REF_NAME} gives package version $version. Is the tag on the commit you meant?"; exit 1
           fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: package
-          path: artifacts/*.nupkg
       # Run right before the push: the key it returns expires after one hour.
       - name: NuGet login (temporary API key)
         uses: NuGet/login@v1
@@ -42,3 +62,10 @@ jobs:
         with:
           user: ${{ secrets.NUGET_USER }}   # your nuget.org profile name, not your email address
       - run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then flags="--prerelease"; fi
+          gh release create "${GITHUB_REF_NAME}" artifacts/*.nupkg --title "${GITHUB_REF_NAME}" --generate-notes $flags
