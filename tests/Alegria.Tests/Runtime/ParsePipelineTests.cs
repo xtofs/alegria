@@ -53,8 +53,7 @@ public class ParsePipelineTests
     public void Events_are_the_parsers_event_buffer()
     {
         ParsePipeline pipeline = CalcParser.Pipeline("print 1;");
-        string dump = pipeline.Events.Dump(pipeline.Info.NodeKindName, pipeline.Info.TokenKindName,
-            i => pipeline.Tokens.TextOf(i).ToString());
+        string dump = pipeline.Events.WithNames(pipeline.Info, pipeline.Tokens).ToDisplayString();
         Assert.StartsWith("0: Start Program\n1: Start PrintStmt\n2: Token Print #0 \"print\"\n", dump);
     }
 
@@ -119,11 +118,7 @@ public class ParsePipelineTests
         const string source = """{ "a": [1, true], "b": }""";
         ParsePipeline generated = JsonParser.Pipeline(source);
         ParsePipeline interpreted = GrammarInterpreter.Create<JsonParser>().Pipeline(SourceInput.FromText(source));
-        var expected = new StringWriter();
-        var actual = new StringWriter();
-        generated.Tree.Dump(expected);
-        interpreted.Tree.Dump(actual);
-        Assert.Equal(expected.ToString(), actual.ToString());
+        Assert.Equal(generated.Tree.ToDisplayString(), interpreted.Tree.ToDisplayString());
         Assert.Equal(generated.Diagnostics, interpreted.Diagnostics);
     }
 

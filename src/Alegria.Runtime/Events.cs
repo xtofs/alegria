@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.IO;
 
 namespace Alegria;
 
@@ -43,7 +43,7 @@ public readonly record struct CompletedMarker(int Index, ushort Kind);
 /// afterwards. This is the rowan/rust-analyzer model, including forward parents
 /// (<see cref="Precede"/>) so a Pratt loop can wrap an already parsed left operand.
 /// </summary>
-public sealed class EventBuffer
+public sealed class EventBuffer : IWritable
 {
     private Event[] _events = new Event[64];
     private int _count;
@@ -134,39 +134,91 @@ public sealed class EventBuffer
         _count = checkpoint;
     }
 
-    /// <summary>Prints the event log, one event per line. Meant for debugging and tests.</summary>
-    public string Dump(Func<ushort, string>? nodeKindName = null, Func<ushort, string>? tokenKindName = null, Func<int, string>? tokenText = null)
+    /// <summary>
+    /// Writes the event log, one event per line, with kinds as numbers. Meant for debugging and
+    /// tests; <see cref="WithNames"/> writes kind names and token text.
+    /// </summary>
+    public void WriteTo(TextWriter writer) => WriteTo(writer, null, null);
+
+    /// <summary>
+    /// The event log as text with the kind names of <paramref name="info"/>, and the text of each
+    /// token when <paramref name="tokens"/> is given.
+    /// </summary>
+    public EventListing WithNames(GrammarInfo info, TokenBuffer? tokens = null) =>
+        new(this, info ?? throw new ArgumentNullException(nameof(info)), tokens);
+
+    internal void WriteTo(TextWriter writer, GrammarInfo? info, TokenBuffer? tokens)
     {
-        var sb = new StringBuilder();
+        if (writer == null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
         for (int i = 0; i < _count; i++)
         {
             Event e = _events[i];
-            sb.Append(i).Append(": ");
+            writer.Write(i);
+            writer.Write(": ");
             switch (e.Kind)
             {
                 case EventKind.Start:
-                    sb.Append("Start ").Append(nodeKindName?.Invoke(e.SyntaxKind) ?? e.SyntaxKind.ToString());
-                    if (e.Payload != 0) sb.Append(" forward-parent=").Append(i + e.Payload);
+                    writer.Write("Start ");
+                    WriteKind(writer, info?.NodeKindName(e.SyntaxKind), e.SyntaxKind);
+                    WriteForwardParent(writer, i, e.Payload);
                     break;
                 case EventKind.Tombstone:
-                    sb.Append("Tombstone");
-                    if (e.Payload != 0) sb.Append(" forward-parent=").Append(i + e.Payload);
+                    writer.Write("Tombstone");
+                    WriteForwardParent(writer, i, e.Payload);
                     break;
                 case EventKind.Token:
-                    sb.Append("Token ").Append(tokenKindName?.Invoke(e.SyntaxKind) ?? e.SyntaxKind.ToString());
-                    sb.Append(e.Payload < 0 ? " missing" : " #" + e.Payload);
-                    if (e.Payload >= 0 && tokenText != null) sb.Append(" \"").Append(tokenText(e.Payload)).Append('"');
+                    writer.Write("Token ");
+                    WriteKind(writer, info?.TokenKindName(e.SyntaxKind), e.SyntaxKind);
+                    if (e.Payload < 0)
+                    {
+                        writer.Write(" missing");
+                    }
+                    else
+                    {
+                        writer.Write(" #");
+                        writer.Write(e.Payload);
+                        if (tokens != null)
+                        {
+                            writer.Write(" \"");
+                            writer.Write(tokens.TextOf(e.Payload));
+                            writer.Write('"');
+                        }
+                    }
                     break;
                 case EventKind.Finish:
-                    sb.Append("Finish");
+                    writer.Write("Finish");
                     break;
                 case EventKind.Error:
-                    sb.Append("Error diagnostic #").Append(e.Payload);
+                    writer.Write("Error diagnostic #");
+                    writer.Write(e.Payload);
                     break;
             }
-            sb.Append('\n');
+            writer.Write('\n');
         }
-        return sb.ToString();
+    }
+
+    private static void WriteKind(TextWriter writer, string? name, ushort kind)
+    {
+        if (name != null)
+        {
+            writer.Write(name);
+        }
+        else
+        {
+            writer.Write((int)kind);
+        }
+    }
+
+    private static void WriteForwardParent(TextWriter writer, int index, int payload)
+    {
+        if (payload != 0)
+        {
+            writer.Write(" forward-parent=");
+            writer.Write(index + payload);
+        }
     }
 
     private void Push(in Event e)
@@ -175,4 +227,25 @@ public sealed class EventBuffer
             Array.Resize(ref _events, _events.Length * 2);
         _events[_count++] = e;
     }
+}
+
+/// <summary>
+/// The text form of an <see cref="EventBuffer"/> with kind names and token text; made by
+/// <see cref="EventBuffer.WithNames"/>.
+/// </summary>
+public readonly struct EventListing : IWritable
+{
+    private readonly EventBuffer _events;
+    private readonly GrammarInfo _info;
+    private readonly TokenBuffer? _tokens;
+
+    internal EventListing(EventBuffer events, GrammarInfo info, TokenBuffer? tokens)
+    {
+        _events = events;
+        _info = info;
+        _tokens = tokens;
+    }
+
+    /// <summary>Writes the event log, one event per line.</summary>
+    public void WriteTo(TextWriter writer) => _events.WriteTo(writer, _info, _tokens);
 }

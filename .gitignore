@@ -492,3 +492,4 @@ $RECYCLE.BIN/
 TestResults/
 BenchmarkDotNet.Artifacts/
 artifacts/
+out/*.grammar

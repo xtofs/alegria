@@ -29,7 +29,7 @@ public static class GrammarPrinter
     private const int ChoiceLevel = 0, SeqLevel = 1, LabelLevel = 2, PostfixLevel = 3, AtomLevel = 4;
 
     /// <summary>Writes the IR of <paramref name="analysis"/>'s grammar to <paramref name="writer"/>.</summary>
-    public static void Dump(GrammarAnalysis analysis, TextWriter writer)
+    public static void Print(GrammarAnalysis analysis, TextWriter writer)
     {
         if (analysis == null)
         {
@@ -43,10 +43,10 @@ public static class GrammarPrinter
     }
 
     /// <summary>Returns the IR listing as a string.</summary>
-    public static string Dump(GrammarAnalysis analysis)
+    public static string Print(GrammarAnalysis analysis)
     {
         var writer = new StringWriter { NewLine = "\n" };
-        Dump(analysis, writer);
+        Print(analysis, writer);
         return writer.ToString();
     }
 

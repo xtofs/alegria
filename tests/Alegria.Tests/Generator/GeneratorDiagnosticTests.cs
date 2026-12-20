@@ -132,7 +132,7 @@ public class GeneratorDiagnosticTests
         {
             var compilation = GeneratorHarness.Compile(Lexer(), Parser(rules));
             var target = Generator::Alegria.Generator.ParserFrontEnd.Build(GeneratorHarness.Type(compilation, "T.Px"), compilation, TestContext.Current.CancellationToken);
-            return Generator::Alegria.Grammar.GrammarPrinter.Dump(new Generator::Alegria.Grammar.GrammarAnalysis(target.Model!));
+            return Generator::Alegria.Grammar.GrammarPrinter.Print(new Generator::Alegria.Grammar.GrammarAnalysis(target.Model!));
         }
         Assert.Equal(Ir("static Rule Start => Many(Token(Ident).As(\"N\")) + EndOfInput;"),
                      Ir("static Rule Start => Many(Token(Ident, \"N\")) + EndOfInput;"));

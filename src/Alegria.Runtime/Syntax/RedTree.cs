@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 
 namespace Alegria;
 
@@ -9,7 +8,7 @@ namespace Alegria;
 /// A node of the red tree: a view over a <see cref="GreenNode"/> that knows its parent and
 /// absolute position. Child nodes are created lazily and cached.
 /// </summary>
-public sealed class SyntaxNode
+public sealed class SyntaxNode : IWritable
 {
     private readonly SyntaxTree? _tree;
     private SyntaxNode?[]? _childNodes;
@@ -142,34 +141,22 @@ public sealed class SyntaxNode
     public override string ToString() => Green.ToFullString();
 
     /// <summary>
-    /// Prints the subtree as an ASCII-art tree (box-drawing branches, after Andrew Lock's
+    /// Writes the subtree as an ASCII-art tree (box-drawing branches, after Andrew Lock's
     /// "Creating an ASCII-art tree in C#"): one line per node with its kind and full span, one
     /// per token with its kind, span and text, and trivia on the token it leads. Uses the tree's
     /// <see cref="GrammarInfo"/> for names when there is one.
     /// </summary>
-    [Obsolete("Use Dump(TextWriter, GrammarInfo?) instead for less allocations.")]
-    public string Dump(GrammarInfo? info = null)
-    {
-        info ??= Tree?.Info;
-        var writer = new StringWriter();
-        AppendNodeLine(writer, this, info);
-        DumpChildren(this, string.Empty, info, writer);
-        return writer.ToString();
-    }
-
-    /// <summary>
-    /// Write the subtree as an ASCII-art tree (box-drawing branches, after Andrew Lock's
-    /// "Creating an ASCII-art tree in C#"): one line per node with its kind and full span, one
-    /// per token with its kind, span and text, and trivia on the token it leads. Uses the tree's
-    /// <see cref="GrammarInfo"/> for names when there is one.
     /// <param name="writer">The writer to which the tree is written.</param>
-    /// <param name="info">Grammar information used for kind names, or the tree's grammar information when omitted.</param>
-    /// </summary>
-    public void Dump(TextWriter writer, GrammarInfo? info = null)
+    public void WriteTo(TextWriter writer)
     {
-        info ??= Tree?.Info;
-        AppendNodeLine(writer, this, info);
-        DumpChildren(this, string.Empty, info, writer);
+        if (writer == null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+        GrammarInfo? info = Tree?.Info;
+        var indented = new IndentingWriter(writer);
+        AppendNodeLine(indented, this, info);
+        WriteChildren(this, info, indented);
     }
 
     private const string Branch = "\u251C\u2500 ";     // "├─ "
@@ -177,19 +164,20 @@ public sealed class SyntaxNode
     private const string Pipe = "\u2502  ";            // "│  "
     private const string Space = "   ";                // "   "
 
-    private static void DumpChildren(SyntaxNode node, string indent, GrammarInfo? info, TextWriter writer)
+    private static void WriteChildren(SyntaxNode node, GrammarInfo? info, IndentingWriter writer)
     {
         ChildSyntaxList children = node.ChildNodesAndTokens();
         for (int i = 0; i < children.Count; i++)
         {
             bool isLast = i == children.Count - 1;
             SyntaxElement child = children[i];
-            writer.Write(indent);
             writer.Write(isLast ? LastBranch : Branch);
             if (child.IsNode)
             {
                 AppendNodeLine(writer, child.AsNode!, info);
-                DumpChildren(child.AsNode!, indent + (isLast ? Space : Pipe), info, writer);
+                writer.Push(isLast ? Space : Pipe);
+                WriteChildren(child.AsNode!, info, writer);
+                writer.Pop();
             }
             else
             {
@@ -385,6 +373,7 @@ public readonly struct SyntaxToken
 /// <summary>Either a <see cref="SyntaxNode"/> or a <see cref="SyntaxToken"/>.</summary>
 public readonly struct SyntaxElement
 {
+    // Exactly one of _node and _token is set. Determine which by checking _node for null.
     private readonly SyntaxNode? _node;
     private readonly SyntaxToken _token;
 
@@ -419,7 +408,7 @@ public readonly struct SyntaxElement
 }
 
 /// <summary>The result of a parse: the source, the tree, the tokens and all diagnostics.</summary>
-public sealed class SyntaxTree
+public sealed class SyntaxTree : IWritable
 {
     /// <summary>Creates a tree over <paramref name="root"/>.</summary>
     public SyntaxTree(GreenNode root, TokenBuffer tokens, IReadOnlyList<Diagnostic> diagnostics, GrammarInfo info)
@@ -445,15 +434,10 @@ public sealed class SyntaxTree
     /// <summary>Names and kinds of the grammar.</summary>
     public GrammarInfo Info { get; }
 
-
-
-    /// <summary>Prints the tree; see <see cref="SyntaxNode.Dump(GrammarInfo?)"/>.</summary>
-    [Obsolete("Use Dump(TextWriter) instead for less allocations.")]
-    public string Dump() => Root.Dump(Info);
-
     /// <summary>
-    /// Writes the tree to <paramref name="writer"/>; see <see cref="SyntaxNode.Dump(TextWriter, GrammarInfo?)"/>.
+    /// Writes the tree to <paramref name="writer"/>; see <see cref="SyntaxNode.WriteTo(TextWriter)"/>.
+    /// Diagnostics are not included.
     /// </summary>
-    /// <param name="writer"></param>
-    public void Dump(TextWriter writer) => Root.Dump(writer, Info);
+    /// <param name="writer">The writer to which the tree is written.</param>
+    public void WriteTo(TextWriter writer) => Root.WriteTo(writer);
 }

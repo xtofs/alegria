@@ -34,15 +34,14 @@ internal static class Describe
 {
     public static string Tree(SyntaxTree tree)
     {
-        var writer = new StringWriter { NewLine = "\n" };
-        tree.Dump(writer);
-        writer.Write("--- diagnostics\n");
+        var text = new StringBuilder(tree.ToDisplayString());
+        text.Append("--- diagnostics\n");
         foreach (Diagnostic d in tree.Diagnostics)
-            writer.Write(d + "\n");
-        return writer.ToString();
+            text.Append(d).Append('\n');
+        return text.ToString();
     }
 
-    public static string Events(EventBuffer events) => events.Dump();
+    public static string Events(EventBuffer events) => events.ToDisplayString();
 
     public static string Tokens(TokenBuffer tokens)
     {

@@ -432,7 +432,7 @@ The framework produces exactly one tree shape: the lossless green/red tree built
 - `abstract class CalcSyntaxWalker` (void, depth-first) for analyses, with `VisitToken` for every token.
 - `class CalcSyntaxRewriter`: each `VisitX` returns the replacement (the node itself, another node, or null to remove it); `VisitToken` likewise, with `SyntaxToken.WithText` to change a token. The default rebuilds a node only when a child changed, so unchanged subtrees keep their green nodes. A changed root is a new red tree detached from the original `SyntaxTree`.
 
-**Debugging aids (runtime)**: `SyntaxNode.Dump()` prints an indented tree with spans and trivia; `EventBuffer.Dump()` prints the linear event log; `OnEnter`/`OnExit` implementations can record a trace consumed by `dotnet alegria trace`.
+**Debugging aids (runtime)**: text forms implement `IWritable` (`WriteTo(TextWriter)`), and the extension `ToDisplayString()` turns any of them into a string with invariant culture and `\n` line ends, for snapshots. `SyntaxTree`/`SyntaxNode` write an indented tree with spans and trivia; `EventBuffer` writes the linear event log (`events.WithNames(info, tokens)` adds kind names and token text); `GrammarListing` is the `.grammar` listing of the IR. Nesting is done inside `WriteTo` (an internal indenting writer), never through depth parameters, and `ToString()` is not tied to these forms; `OnEnter`/`OnExit` implementations can record a trace consumed by `dotnet alegria trace`.
 
 ## 12. Interpreter (`Alegria.Interpreter`)
 
@@ -445,7 +445,7 @@ The interpreter runs a grammar without code generation. It exists for unit tests
 
 ## 13. External DSL front-end (`Alegria.External`)
 
-The external syntax is a thin textual spelling of the internal DSL (D1). It adds no semantics: every construct maps 1:1 to a row of the table in section 6. The grammar IR printer (`GrammarPrinter`, what `--ir` and the generated `DumpGrammar` print) writes exactly this syntax, so every sample grammar has a reviewed `.grammar` spelling in the snapshots `Ir.Calc`, `Ir.Json` and `FeatureGrammar.ir`.
+The external syntax is a thin textual spelling of the internal DSL (D1). It adds no semantics: every construct maps 1:1 to a row of the table in section 6. The grammar IR printer (`GrammarPrinter`, what `--ir` and the generated `GrammarListing` property print) writes exactly this syntax, so every sample grammar has a reviewed `.grammar` spelling in the snapshots `Ir.Calc`, `Ir.Json` and `FeatureGrammar.ir`.
 
 ```
 grammar CalcParser namespace Demo.Calc ;

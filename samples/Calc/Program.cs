@@ -11,7 +11,7 @@ namespace Demo.Calc;
 /// </summary>
 /// <remarks>
 /// The grammar is CalcParser.cs. The build generates <c>CalcLexer.Lex</c>, <c>CalcParser.Parse</c>,
-/// <c>CalcParser.Pipeline</c>, <c>CalcParser.DumpGrammar</c> and the typed tree with its visitor
+/// <c>CalcParser.Pipeline</c>, <c>CalcParser.GrammarListing</c> and the typed tree with its visitor
 /// (see obj/Generated). Try it: <c>dotnet run --project samples/Calc -- samples/Calc/inputs/valid/basic.calc --eval</c>,
 /// or pick a launch profile and press F5.
 /// </remarks>
@@ -25,7 +25,7 @@ internal static class Program
         if (options.Mode == Mode.Ir)
         {
             // The grammar as the generator saw it: tokens, rules with FIRST/FOLLOW sets, node kinds.
-            CalcParser.DumpGrammar(Console.Out);
+            CalcParser.GrammarListing.WriteTo(Console.Out);
             return 0;
         }
 
@@ -43,14 +43,13 @@ internal static class Program
             case Mode.Events:
                 // The parser's raw output: start/token/finish events, before they become a tree.
                 EventBuffer events = pipeline.Events;
-                Console.Write(events.Dump(pipeline.Info.NodeKindName, pipeline.Info.TokenKindName,
-                    i => pipeline.Tokens.TextOf(i).ToString()));
+                events.WithNames(pipeline.Info, pipeline.Tokens).WriteTo(Console.Out);
                 break;
 
             case Mode.Tree:
                 // The lossless syntax tree: every token and every bit of trivia, plus error nodes.
                 SyntaxTree tree = pipeline.Tree;
-                tree.Dump(Console.Out);
+                tree.WriteTo(Console.Out);
                 break;
 
             case Mode.Eval:

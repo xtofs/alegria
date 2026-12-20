@@ -132,9 +132,8 @@ public class FeatureGrammarTests
     [Fact]
     public void Ir_listing_spells_every_construct()
     {
-        var writer = new StringWriter { NewLine = "\n" };
-        Parser.Value.GetMethod("DumpGrammar")!.Invoke(null, [writer]);
-        Snapshot.Match(writer.ToString(), "FeatureGrammar.ir");
+        var listing = (GrammarListing)Parser.Value.GetProperty("GrammarListing")!.GetValue(null)!;
+        Snapshot.Match(listing.ToDisplayString(), "FeatureGrammar.ir");
     }
 
     [Fact]

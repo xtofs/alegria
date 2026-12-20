@@ -31,7 +31,7 @@ internal static class Program
         if (options.Mode == Mode.Ir)
         {
             // The grammar as the generator saw it: tokens, rules with FIRST/FOLLOW sets, node kinds.
-            JsonParser.DumpGrammar(Console.Out);
+            JsonParser.GrammarListing.WriteTo(Console.Out);
             return 0;
         }
 
@@ -50,13 +50,12 @@ internal static class Program
 
             case Mode.Events:
                 EventBuffer events = pipeline.Events;
-                Console.Write(events.Dump(pipeline.Info.NodeKindName, pipeline.Info.TokenKindName,
-                    i => pipeline.Tokens.TextOf(i).ToString()));
+                events.WithNames(pipeline.Info, pipeline.Tokens).WriteTo(Console.Out);
                 break;
 
             case Mode.Tree:
                 SyntaxTree tree = pipeline.Tree;
-                tree.Dump(Console.Out);
+                tree.WriteTo(Console.Out);
                 break;
 
             case Mode.Value:

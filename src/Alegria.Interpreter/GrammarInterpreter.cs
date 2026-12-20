@@ -18,6 +18,7 @@ public sealed class GrammarInterpreter
 {
     private readonly InterpretedLexer _lexer;
     private readonly CompiledGrammar _compiled;
+    private GrammarListing? _grammarListing;
 
     private GrammarInterpreter(LoweredGrammar lowered)
     {
@@ -45,8 +46,8 @@ public sealed class GrammarInterpreter
     /// <summary>Warnings of the grammar analysis (a grammar with errors is never created).</summary>
     public System.Collections.Generic.IReadOnlyList<GrammarDiagnostic> Diagnostics => Analysis.Diagnostics;
 
-    /// <summary>Writes the grammar IR as an ASCII-art tree (what <c>--ir</c> prints).</summary>
-    public void DumpGrammar(TextWriter writer) => GrammarPrinter.Dump(Analysis, writer);
+    /// <summary>The grammar IR as a <c>.grammar</c> listing (what <c>--ir</c> prints).</summary>
+    public GrammarListing GrammarListing => _grammarListing ??= new GrammarListing(GrammarPrinter.Print(Analysis));
 
     /// <summary>Kind names and display names of the grammar.</summary>
     public GrammarInfo Info => _compiled.Info;

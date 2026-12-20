@@ -226,9 +226,9 @@ internal sealed class ParserEmitter
     private void EmitIr()
     {
         _w.Line();
-        _w.Line("/// <summary>Writes the grammar IR as the analysis saw it (tokens, rules with FIRST/FOLLOW, node kinds).</summary>");
-        _w.Line("public static void DumpGrammar(global::System.IO.TextWriter writer) => writer.Write(" +
-                RegexLexerEmitter.StringLiteral(GrammarPrinter.Dump(_analysis).Replace("\r\n", "\n")) + ");");
+        _w.Line("/// <summary>The grammar IR as the analysis saw it (tokens, rules with FIRST/FOLLOW, node kinds).</summary>");
+        _w.Line("public static global::Alegria.GrammarListing GrammarListing { get; } = new(" +
+                RegexLexerEmitter.StringLiteral(GrammarPrinter.Print(_analysis).Replace("\r\n", "\n")) + ");");
     }
 
     // ---- rules ---------------------------------------------------------------------------

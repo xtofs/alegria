@@ -245,7 +245,7 @@ diagnostics, and `pipeline.Tokens.Diagnostics` has only those.
 To see the tree, including the damage:
 
 ```csharp
-tree.Dump(Console.Out);
+tree.WriteTo(Console.Out);          // or tree.ToDisplayString() for a string
 ```
 
 ```text

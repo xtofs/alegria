@@ -91,8 +91,8 @@ public class GeneratorIrTests
         CSharpCompilation compilation = GeneratorHarness.Compile(GeneratorHarness.SampleSources(sample));
         var target = Gen.ParserFrontEnd.Build(GeneratorHarness.Type(compilation, parserName), compilation, TestContext.Current.CancellationToken);
         Assert.Empty(target.Diagnostics.Where(d => d.Severity == G.GrammarSeverity.Error).Select(d => d.Id + " " + d.Message));
-        string generated = G.GrammarPrinter.Dump(new G.GrammarAnalysis(target.Model!));
-        string runtime = GrammarPrinter.Dump(new GrammarAnalysis(RuntimeLowering.Lower(parserType).Model));
+        string generated = G.GrammarPrinter.Print(new G.GrammarAnalysis(target.Model!));
+        string runtime = GrammarPrinter.Print(new GrammarAnalysis(RuntimeLowering.Lower(parserType).Model));
         Assert.Equal(runtime, generated);
     }
 

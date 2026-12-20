@@ -95,7 +95,7 @@ public class CalcParserTests
     public void Event_log_is_readable()
     {
         SyntaxTree tree = HandWrittenCalcParser.Parse(CalcLexer.Lex("print 1+2;"), out EventBuffer events);
-        string dump = events.Dump(k => ((CalcSyntaxKind)k).ToString(), k => ((CalcToken)k).ToString());
+        string dump = events.WithNames(CalcParser.SyntaxInfo).ToDisplayString();
         Assert.Equal(
             """
             0: Start Program
@@ -191,9 +191,18 @@ public class CalcParserTests
 
     private static string SampleText(CalcToken kind) => kind switch
     {
-        CalcToken.Plus => "+", CalcToken.Minus => "-", CalcToken.Star => "*", CalcToken.Slash => "/",
-        CalcToken.LParen => "(", CalcToken.RParen => ")", CalcToken.Assign => "=", CalcToken.Semi => ";",
-        CalcToken.Let => "let", CalcToken.Print => "print", CalcToken.Number => "7", CalcToken.Ident => "v",
+        CalcToken.Plus => "+",
+        CalcToken.Minus => "-",
+        CalcToken.Star => "*",
+        CalcToken.Slash => "/",
+        CalcToken.LParen => "(",
+        CalcToken.RParen => ")",
+        CalcToken.Assign => "=",
+        CalcToken.Semi => ";",
+        CalcToken.Let => "let",
+        CalcToken.Print => "print",
+        CalcToken.Number => "7",
+        CalcToken.Ident => "v",
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -210,7 +219,7 @@ public class CalcParserTests
     private static string Describe(SyntaxTree tree)
     {
         var writer = new StringWriter { NewLine = "\n" };
-        tree.Dump(writer);
+        writer.Write(tree.ToDisplayString());
         writer.Write("--- diagnostics\n");
         foreach (Diagnostic d in tree.Diagnostics)
             writer.Write(d + "\n");

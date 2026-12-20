@@ -93,10 +93,5 @@ public class LeftRecursionInterpreterTests
         Assert.Equal("AL0303", Assert.Single(indirect.Diagnostics).Id);
     }
 
-    private static string GrammarPrinterOutput(GrammarInterpreter g)
-    {
-        var writer = new StringWriter();
-        g.DumpGrammar(writer);
-        return writer.ToString();
-    }
+    private static string GrammarPrinterOutput(GrammarInterpreter g) => g.GrammarListing.ToDisplayString();
 }

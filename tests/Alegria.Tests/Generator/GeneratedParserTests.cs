@@ -65,11 +65,7 @@ public class GeneratedParserTests
     [Fact]
     public void Generated_IR_dump_matches_the_interpreter()
     {
-        var generated = new System.IO.StringWriter { NewLine = "\n" };
-        CalcParser.DumpGrammar(generated);
-        var interpreted = new System.IO.StringWriter { NewLine = "\n" };
-        Calc.DumpGrammar(interpreted);
-        Assert.Equal(interpreted.ToString(), generated.ToString());
+        Assert.Equal(Calc.GrammarListing.ToDisplayString(), CalcParser.GrammarListing.ToDisplayString());
     }
 
     [Fact]

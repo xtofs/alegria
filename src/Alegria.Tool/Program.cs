@@ -99,7 +99,7 @@ internal static class Program
         var tree = (SyntaxTree)parse.Invoke(null, [source])!;
         if (!quiet)
         {
-            tree.Dump(Console.Out);
+            tree.WriteTo(Console.Out);
         }
         if (tree.Diagnostics.Count > 0)
         {

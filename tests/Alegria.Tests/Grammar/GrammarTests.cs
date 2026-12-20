@@ -138,18 +138,16 @@ public class GrammarPrinterTests
 {
     [Fact]
     public void Calc_ir_dump() =>
-        Snapshot.Match(GrammarPrinter.Dump(GrammarInterpreter.Create<CalcParser>().Analysis), "Ir.Calc");
+        Snapshot.Match(GrammarInterpreter.Create<CalcParser>().GrammarListing.ToDisplayString(), "Ir.Calc");
 
     [Fact]
     public void Json_ir_dump() =>
-        Snapshot.Match(GrammarPrinter.Dump(GrammarInterpreter.Create<JsonParser>().Analysis), "Ir.Json");
+        Snapshot.Match(GrammarInterpreter.Create<JsonParser>().GrammarListing.ToDisplayString(), "Ir.Json");
 
     [Fact]
     public void Interpreter_dumps_the_ir()
     {
         GrammarInterpreter json = GrammarInterpreter.Create<JsonParser>();
-        var stdout = new System.IO.StringWriter { NewLine = "\n" };
-        json.DumpGrammar(stdout);
-        Assert.StartsWith("grammar JsonParser namespace Demo.Json ;\n", stdout.ToString());
+        Assert.StartsWith("grammar JsonParser namespace Demo.Json ;\n", json.GrammarListing.ToDisplayString());
     }
 }
