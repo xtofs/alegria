@@ -137,7 +137,7 @@ internal sealed class ParserEmitter
         if (_usesLabel)
         {
             _w.Line("// The innermost rule label on the call stack, for \"expected ...\" messages.");
-            _w.Line("private string? __label;");
+            _w.Line("private string? __label = null;");
         }
         if (_analysis.Grammar.Rules.Any(r => Walk(r.Body).Any(e => e is Try or Predicate)))
         {

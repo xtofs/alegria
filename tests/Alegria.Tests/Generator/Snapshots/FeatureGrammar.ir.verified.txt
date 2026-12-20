@@ -15,9 +15,9 @@ tokens Tok lexer FeatureLexer {
     literal    Minus  '-' ;                // 10
     literal    Eq     '=' ;                // 11
     keyword    Var    'var' ;              // 12
-    pattern    Ident  /[a-z]+/ keywords ;  // 13  first [a-z]
-    pattern    Num    /[0-9]+/ ;           // 14  first [0-9]
-    trivia     Ws     /\s+/ ;              // 15  first \s
+    pattern    Ident  /[a-z]+/ keywords ;  // 13  first: [a-z]
+    pattern    Num    /[0-9]+/ ;           // 14  first: [0-9]
+    trivia     Ws     /\s+/ ;              // 15  first: \s
     end        Eof ;                       // 16
     error      Error ;                     // 17
     brackets '(' ')' ;

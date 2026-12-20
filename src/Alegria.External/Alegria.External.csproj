@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- External .grammar front-end (M9). netstandard2.0 so it can be compiled into the generator. -->
+  <!-- External .grammar front-end (grammar-file front end, M10). netstandard2.0 so it can be compiled into the generator. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <RootNamespace>Alegria.External</RootNamespace>

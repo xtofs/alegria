@@ -5,4 +5,37 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+
+  <!-- The NuGet package "Alegria" is packed from this project: the runtime goes into lib/net8.0,
+       and the source generator (a different project, built for netstandard2.0) goes into
+       analyzers/dotnet/cs, where the compiler finds it in the consuming project. A project that
+       references the package gets both. A project that references these two projects directly
+       (the samples do) gets the same thing. -->
+  <PropertyGroup>
+    <PackageId>Alegria</PackageId>
+    <Authors>xtofs</Authors>
+    <Description>EXPERIMENTAL (0.x, the API will change). A source-generated lexer and parser for C#: describe the grammar in C#, get a recursive descent parser, a lossless syntax tree and typed visitors at build time.</Description>
+    <PackageTags>parser;lexer;parser-generator;source-generator;grammar;syntax-tree</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/xtofs/alegria</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Alegria.Generator\Alegria.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="PackGenerator" BeforeTargets="_GetPackageFiles" DependsOnTargets="BuildGenerator">
+    <ItemGroup>
+      <None Include="$(GeneratorDll)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="BuildGenerator">
+    <MSBuild Projects="..\Alegria.Generator\Alegria.Generator.csproj" Targets="Build" Properties="Configuration=$(Configuration)" />
+    <PropertyGroup>
+      <GeneratorDll>$(MSBuildThisFileDirectory)..\Alegria.Generator\bin\$(Configuration)\netstandard2.0\Alegria.Generator.dll</GeneratorDll>
+    </PropertyGroup>
+  </Target>
 </Project>

@@ -12,10 +12,10 @@ tokens CalcToken lexer CalcLexer {
     literal    Semi       ';' ;                      //  7
     keyword    Let        'let' ;                    //  8
     keyword    Print      'print' ;                  //  9
-    pattern    Number     /\d+(?:\.\d+)?/ ;          // 10  first \d
-    pattern    Ident      /[A-Za-z_]\w*/ keywords ;  // 11  first [A-Z_a-z]
-    trivia     Whitespace /\s+/ ;                    // 12  first \s
-    trivia     Comment    /\/\/[^\n]*/ ;             // 13  first [/]
+    pattern    Number     /\d+(?:\.\d+)?/ ;          // 10  first: \d
+    pattern    Ident      /[a-z_A-Z]\w*/ keywords ;  // 11  first: [A-Z_a-z]
+    trivia     Whitespace /\s+/ ;                    // 12  first: \s
+    trivia     Comment    /\/\/[^\n]*/ ;             // 13  first: [/]
     end        EndOfInput ;                          // 14
     error      Error ;                               // 15
     brackets '(' ')' ;

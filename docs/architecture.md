@@ -39,7 +39,7 @@ This document specifies a .NET framework that turns a grammar written in an inte
 | `Alegria.Benchmarks` | net8.0 | BenchmarkDotNet suites for lexer back-ends and parsing | `Alegria.Runtime`, samples |
 | `samples/Calc`, `samples/Json`, `samples/MiniC` | net8.0 | Reference grammars of growing size, written to be read (samples/README.md); MiniC exercises recovery, Pratt and lexer modes | `Alegria.Runtime` + generator, System.CommandLine |
 
-Packaging: one NuGet package `Alegria` containing the runtime as a lib and the generator under `analyzers/dotnet/cs`. `Alegria.Grammar` and `Alegria.External` are compiled into the generator assembly (Roslyn loads no transitive dependencies for analyzers).
+Packaging: one NuGet package `Alegria` containing the runtime as a lib and the generator under `analyzers/dotnet/cs`. `Alegria.Grammar` and `Alegria.External` are compiled into the generator assembly (Roslyn loads no transitive dependencies for analyzers). The package is packed from `src/Alegria.Runtime` (`PackageId` `Alegria`), which pulls the built generator into `analyzers/dotnet/cs`; the version is in `Directory.Build.props`. The first release is `0.1.0-preview.1`: 0.x means the API may change. `Alegria.Interpreter` and `Alegria.Tool` are not in the package yet; the samples and tests reference them as projects. See `docs/publishing.md`.
 
 The generator emits files with readable names (`CalcParser.Parser.g.cs`, `CalcParser.Syntax.g.cs`, `CalcLexer.Lexer.g.cs`), and samples set `EmitCompilerGeneratedFiles=true` so generated code is reviewable.
 
@@ -528,7 +528,7 @@ Ids are stable and documented. Ranges: AL01xx lexer declarations, AL02xx DSL syn
 | AL0307 | Error | Same label with incompatible types in one rule |
 | AL0308 | Error | Left recursion that cannot be rewritten (added in M3) |
 | AL0309 | Error | Label that cannot be a typed-wrapper property: not a C# identifier, or a wrapper member such as `Kind` (added in M8) |
-| AL0310 | Error | Rule or `Node(...)` name starting with `_`, which is kept for the generated Pratt node kinds such as `_Expr_Binary` (added in M9) |
+| AL0310 | Error | Rule or `Node(...)` name starting with `_`, which is kept for the generated Pratt node kinds such as `_Expr_Binary` (added after M8) |
 | AL04xx | Error | External DSL syntax errors (one id per distinct error) |
 | AL1001 | Error | Unrecognised characters (one per run) |
 | AL1002 | Error | Expected X, found Y |
@@ -549,9 +549,11 @@ Build inside-out. Each milestone ends with green tests and is usable on its own;
 | M6 | Parser emission (section 9) and tree builder | Generated Calc, Json parsers pass differential tests against the interpreter; snapshot tests of generated source are reviewed and checked in |
 | M7 | Error recovery (section 10) in runtime, interpreter and generator | MiniC sample with a corpus of at least 50 broken inputs: all invariants hold, diagnostics snapshots reviewed, generated and interpreted output identical |
 | M8 | Typed wrappers, visitor, walker, rewriter (section 11) | Calc evaluator implemented as a visitor in the sample; rewriter test proves unchanged subtrees are shared |
-| M9 | External DSL front-end, `eject`, `dotnet alegria` tool (section 13) | Calc, Json, MiniC written as `.grammar` produce the same IR as their C# versions; `eject` output compiles and round-trips |
-| M10 | Packaging and docs | Single NuGet package works in a fresh console project; README walks through the Calc sample |
+| M9 | Packaging (first release 0.1.0-preview) | The single NuGet package `Alegria` builds with `dotnet pack`; a fresh console project that references only the local package builds and runs (`scripts/test-package.sh`); CI builds, tests and packs; `docs/publishing.md` walks through the first publish. `ProjectReference` keeps working next to `PackageReference`. |
+| M10 | Grammar-file front end: external DSL, `eject`, `dotnet alegria` tool (section 13) | Calc, Json, MiniC written as `.grammar` produce the same IR as their C# versions; `eject` output compiles and round-trips. Was M9 before packaging moved ahead of it, so users can try the C# DSL first. |
 | M11 (optional) | Pull-based event reader over `EventBuffer` | A forward-only reader in the style of `Utf8JsonReader`/`XmlReader` (`Read()`, `Kind`, `NodeKind`/`TokenKind`, `Depth`, `Text`, `Skip()` past the current node) replays the event stream without building a tree, resolving `Precede` forward-parents on the fly. Json sample: a reader-based value extractor gives the same results as the tree-based one; broken inputs surface error events in order; a benchmark shows the reader allocates less than tree building. Not required by any other milestone; can be done any time after M6 |
+
+**Possible later front ends (undecided).** The IR is the only thing the back-ends see, so other grammar notations could be added as import-only front ends that lower into it, for example EBNF or ABNF (RFC 5234), to reuse existing language definitions. None is planned; if one is wanted it comes after the grammar-file front end, whose language is ours to design.
 
 ## 16. Testing strategy
 

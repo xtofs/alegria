@@ -1,0 +1,32 @@
+# Publishes the NuGet package when you push a tag that starts with "v", for example v0.1.0-preview.1.
+# Needs the repository secret NUGET_API_KEY. See docs/publishing.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet test --project tests/Alegria.Tests -c Release
+      - run: dotnet pack src/Alegria.Runtime -c Release -o artifacts
+      - name: Check that the tag matches the package version
+        run: |
+          pkg=$(ls artifacts/Alegria.*.nupkg | head -1)
+          version=${pkg#artifacts/Alegria.}; version=${version%.nupkg}
+          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version $version (see Directory.Build.props)"; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: artifacts/*.nupkg
+      - run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json

@@ -11,9 +11,9 @@ tokens JsonToken lexer JsonLexer {
     literal    True       'true' ;                                                         //  6
     literal    False      'false' ;                                                        //  7
     literal    Null       'null' ;                                                         //  8
-    pattern    String     /"(?:[^"\\\u0000-\u001F]|\\["\\\/bfnrt]|\\u[0-9a-fA-F]{4})*"/ ;  //  9  first ["]
-    pattern    Number     /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ ;         // 10  first [\-0-9]
-    trivia     Whitespace /[ \t\r\n]+/ ;                                                   // 11  first [\t\n\r ]
+    pattern    String     /"(?:[^"\\\u0000-\u001F]|\\["\\\/bfnrt]|\\u[0-9a-fA-F]{4})*"/ ;  //  9  first: ["]
+    pattern    Number     /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ ;         // 10  first: [\-0-9]
+    trivia     Whitespace /[ \t\r\n]+/ ;                                                   // 11  first: [\t\n\r ]
     end        EndOfInput ;                                                                // 12
     error      Error ;                                                                     // 13
     brackets '{' '}', '[' ']' ;

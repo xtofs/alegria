@@ -17,7 +17,7 @@ internal static class Program
                 diagnostics. Reads standard input when the input is '-' or missing.
                 Exit code: 0 without diagnostics, 1 with diagnostics, 2 on usage errors.
 
-        eject, dump-ir and trace arrive in milestone M9.
+        eject, dump-ir and trace arrive in the grammar-file front-end milestone (M10).
         """;
 
     private static int Main(string[] args)

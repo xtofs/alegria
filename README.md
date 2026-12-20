@@ -18,10 +18,10 @@ let x = 1 + 2;          source text
    your code            evaluate, outline, convert, lint, format ...
 ```
 
-> **Status.** The C# grammar layer described here is stable. The packaging is not finished: there
-> is no NuGet package yet, so you reference the projects from a clone of this repository
-> (see [Installing](#installing)). A separate `.grammar` file syntax is planned for milestone M9
-> ([below](#grammar-files-m9)).
+> **Status: experimental (0.x).** The C# grammar layer described here works and is tested, but
+> the API may still change between releases, so the package is published as a prerelease
+> (`0.1.0-preview.1`). A separate `.grammar` file syntax is planned
+> ([below](#grammar-files-planned)).
 
 ## How it differs from a combinator library
 
@@ -42,28 +42,35 @@ you walk the tree.
 
 ## Installing
 
-Alegria is not on NuGet yet. Clone the repository and reference two projects from yours: the runtime
-(a normal reference) and the generator (an analyzer):
+**From NuGet** (once the first preview is published; see [docs/publishing.md](docs/publishing.md)):
 
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <LangVersion>12</LangVersion>
-    <!-- Optional: write the generated code to obj/Generated so you can read and debug it. -->
-    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
-    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="path/to/alegria/src/Alegria.Runtime/Alegria.Runtime.csproj" />
-    <ProjectReference Include="path/to/alegria/src/Alegria.Generator/Alegria.Generator.csproj"
-                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-  </ItemGroup>
-</Project>
+```bash
+dotnet add package Alegria --prerelease
 ```
 
-When packaging is done, both will ship as one package named `Alegria`. Nothing in your code will change.
+One package is enough: it contains the runtime library and the source generator. Your project needs
+.NET 8 or later and C# 12. To read and debug the generated code, add these two lines to your
+`.csproj`; the files appear in `obj/Generated`:
+
+```xml
+<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+<CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)Generated</CompilerGeneratedFilesOutputPath>
+```
+
+**From source**, by referencing the projects of a clone of this repository: the runtime as a normal
+reference and the generator as an analyzer. This gives exactly the same thing as the package, and is
+how the samples work, so you can step into Alegria's own code:
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="path/to/alegria/src/Alegria.Runtime/Alegria.Runtime.csproj" />
+  <ProjectReference Include="path/to/alegria/src/Alegria.Generator/Alegria.Generator.csproj"
+                    OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+</ItemGroup>
+```
+
+To try a locally built package without publishing anything, run `scripts/test-package.sh`: it packs
+Alegria and builds a brand-new project from the result.
 
 Build and test the repository itself with:
 
@@ -359,12 +366,13 @@ which makes it a handy cross-check.
 Diagnostic ids are listed in section 14 of the architecture document; `AL01xx` to `AL03xx` are mistakes in your lexer and grammar, reported while you build, and
 `AL1xxx` are about the input being parsed.
 
-## `.grammar` files (M9)
+## `.grammar` files (planned)
 
-The C# layer above is the foundation. Milestone M9 adds an external `.grammar` file syntax that
+The C# layer above is the foundation. A later milestone adds an external `.grammar` file syntax that
 lowers into the same model, so every grammar you can write in a file has a C# equivalent. The
 `--ir` listing prints grammars in that syntax already; `docs/architecture.md` section 13 describes it.
-It is not available as an input yet, and this guide will gain a section on it then.
+It is not available as an input yet, and this guide will gain a section on it then. Importing
+other notations such as EBNF or ABNF is a possible later option; nothing is decided.
 
 ## Layout
 

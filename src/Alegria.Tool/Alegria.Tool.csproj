@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- dotnet alegria CLI: eject, dump-ir, trace (M9). -->
+  <!-- dotnet alegria CLI: eject, dump-ir, trace (grammar-file front end, M10). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>Alegria.Tool</RootNamespace>
     <AssemblyName>alegria</AssemblyName>
+    <!-- The default package id would be "alegria", which clashes with the package Alegria (ids are case-insensitive). -->
+    <PackageId>Alegria.Tool</PackageId>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Alegria.External\Alegria.External.csproj" />
