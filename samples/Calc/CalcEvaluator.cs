@@ -58,10 +58,10 @@ public sealed class CalcEvaluator : CalcSyntaxVisitor<double>
     }
 
     /// <inheritdoc/>
-    public override double VisitPrefixExpr(PrefixExprSyntax node) => -Visit(node.Operand);
+    public override double Visit_Expr_Prefix(_Expr_PrefixSyntax node) => -Visit(node.Operand);
 
     /// <inheritdoc/>
-    public override double VisitBinaryExpr(BinaryExprSyntax node)
+    public override double Visit_Expr_Binary(_Expr_BinarySyntax node)
     {
         double left = Visit(node.Left), right = Visit(node.Right);
         return (CalcToken)node.Operator.Kind switch
@@ -75,7 +75,7 @@ public sealed class CalcEvaluator : CalcSyntaxVisitor<double>
     }
 
     /// <inheritdoc/>
-    public override double VisitPrimaryExpr(PrimaryExprSyntax node)
+    public override double Visit_Expr_Primary(_Expr_PrimarySyntax node)
     {
         SyntaxToken token = node.Value;
         if (token.IsMissing)

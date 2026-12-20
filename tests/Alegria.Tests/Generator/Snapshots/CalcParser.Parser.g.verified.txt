@@ -141,18 +141,18 @@ namespace Demo.Calc
                     case (ushort)K.Minus:
                         Bump();
                         ParseExpr(30, recovery);
-                        lhs = Complete(start, (ushort)SyntaxKind.PrefixExpr);
+                        lhs = Complete(start, (ushort)SyntaxKind._Expr_Prefix);
                         break;
                     default:
                         if (AtAny(Sets.Number))
                         {
                             Expect((ushort)K.Number, recovery);
-                            lhs = Complete(start, (ushort)SyntaxKind.PrimaryExpr);
+                            lhs = Complete(start, (ushort)SyntaxKind._Expr_Primary);
                         }
                         else if (AtAny(Sets.Ident))
                         {
                             Expect((ushort)K.Ident, recovery);
-                            lhs = Complete(start, (ushort)SyntaxKind.PrimaryExpr);
+                            lhs = Complete(start, (ushort)SyntaxKind._Expr_Primary);
                         }
                         else if (AtAny(Sets.LParen))
                         {
@@ -189,7 +189,7 @@ namespace Demo.Calc
                 var parent = Precede(lhs);
                 Bump();
                 ParseExpr(op.Right, recovery);
-                lhs = Complete(parent, (ushort)SyntaxKind.BinaryExpr);
+                lhs = Complete(parent, (ushort)SyntaxKind._Expr_Binary);
             }
         }
 
@@ -202,9 +202,9 @@ namespace Demo.Calc
             LetStmt = 2,
             PrintStmt = 3,
             ParenExpr = 4,
-            PrefixExpr = 5,
-            BinaryExpr = 6,
-            PrimaryExpr = 7,
+            _Expr_Prefix = 5,
+            _Expr_Binary = 6,
+            _Expr_Primary = 7,
         }
 
         /// <summary>Rules, for <see cref="OnEnter"/> and <see cref="OnExit"/>.</summary>
@@ -290,15 +290,15 @@ namespace Demo.Calc
                 2 => "LetStmt",
                 3 => "PrintStmt",
                 4 => "ParenExpr",
-                5 => "PrefixExpr",
-                6 => "BinaryExpr",
-                7 => "PrimaryExpr",
+                5 => "_Expr_Prefix",
+                6 => "_Expr_Binary",
+                7 => "_Expr_Primary",
                 _ => kind.ToString(global::System.Globalization.CultureInfo.InvariantCulture),
             };
             public override global::System.ReadOnlySpan<(ushort Open, ushort Close)> BracketPairs => s_brackets;
         }
 
         /// <summary>Writes the grammar IR as the analysis saw it (tokens, rules with FIRST/FOLLOW, node kinds).</summary>
-        public static void DumpGrammar(global::System.IO.TextWriter writer) => writer.Write("Grammar Demo.Calc.CalcParser  start: Program\n├─ Lexer CalcLexer  tokens: CalcToken\n│  ├─ Plus = 0  literal '+'\n│  ├─ Minus = 1  literal '-'\n│  ├─ Star = 2  literal '*'\n│  ├─ Slash = 3  literal '/'\n│  ├─ LParen = 4  literal '('\n│  ├─ RParen = 5  literal ')'\n│  ├─ Assign = 6  literal '='\n│  ├─ Semi = 7  literal ';'\n│  ├─ Let = 8  keyword 'let'\n│  ├─ Print = 9  keyword 'print'\n│  ├─ Number = 10  pattern `\\G\\d+(?:\\.\\d+)?`  first: [0-9 +Digit]\n│  ├─ Ident = 11  pattern `\\G[A-Za-z_]\\w*`  first: [A-Z_a-z]  keywords\n│  ├─ Whitespace = 12  trivia `\\G\\s+`  first: [\\x09-\\x0D\\x20 +Whitespace]\n│  ├─ Comment = 13  trivia `\\G//[^\\n]*`  first: [/]\n│  ├─ EndOfInput = 14  end of input\n│  ├─ Error = 15  error token\n│  └─ Brackets LParen RParen\n├─ Rules\n│  ├─ Program\n│  │  ├─ FIRST  { 'let', 'print', end of input }\n│  │  ├─ FOLLOW { }\n│  │  └─ Seq\n│  │     ├─ Many\n│  │     │  └─ Rule Statement\n│  │     └─ EndOfInput\n│  ├─ Statement  (hidden, label \"statement\", sync ';')\n│  │  ├─ FIRST  { 'let', 'print' }\n│  │  ├─ FOLLOW { 'let', 'print', end of input }\n│  │  └─ Choice\n│  │     ├─ Rule LetStmt\n│  │     └─ Rule PrintStmt\n│  ├─ LetStmt\n│  │  ├─ FIRST  { 'let' }\n│  │  ├─ FOLLOW { 'let', 'print', end of input }\n│  │  └─ Seq\n│  │     ├─ Token 'let'\n│  │     ├─ As \"Name\"\n│  │     │  └─ Token Ident\n│  │     ├─ Token '='\n│  │     ├─ As \"Value\"\n│  │     │  └─ Rule Expr\n│  │     └─ Token ';'\n│  ├─ PrintStmt\n│  │  ├─ FIRST  { 'print' }\n│  │  ├─ FOLLOW { 'let', 'print', end of input }\n│  │  └─ Seq\n│  │     ├─ Token 'print'\n│  │     ├─ As \"Value\"\n│  │     │  └─ Rule Expr\n│  │     └─ Token ';'\n│  └─ Expr  (Pratt: operator nodes only, label \"expression\")\n│     ├─ FIRST  { '-', '(', Number, Ident }\n│     ├─ FOLLOW { ')', ';' }\n│     └─ Pratt\n│        ├─ primary\n│        │  └─ Choice\n│        │     ├─ Token Number\n│        │     ├─ Token Ident\n│        │     └─ Node ParenExpr\n│        │        └─ Seq\n│        │           ├─ Token '('\n│        │           ├─ Rule Expr\n│        │           └─ Token ')'\n│        ├─ InfixLeft 10  '+' '-'\n│        ├─ InfixLeft 20  '*' '/'\n│        └─ Prefix 30  '-'\n└─ Node kinds\n   ├─ 0 Error\n   ├─ 1 Program\n   ├─ 2 LetStmt\n   ├─ 3 PrintStmt\n   ├─ 4 ParenExpr\n   ├─ 5 PrefixExpr\n   ├─ 6 BinaryExpr\n   └─ 7 PrimaryExpr\n");
+        public static void DumpGrammar(global::System.IO.TextWriter writer) => writer.Write("grammar CalcParser namespace Demo.Calc ;\n// The grammar IR as the generator sees it. Lines starting with // are analysis, not grammar.\n\ntokens CalcToken lexer CalcLexer {\n    literal    Plus       '+' ;                      //  0\n    literal    Minus      '-' ;                      //  1\n    literal    Star       '*' ;                      //  2\n    literal    Slash      '/' ;                      //  3\n    literal    LParen     '(' ;                      //  4\n    literal    RParen     ')' ;                      //  5\n    literal    Assign     '=' ;                      //  6\n    literal    Semi       ';' ;                      //  7\n    keyword    Let        'let' ;                    //  8\n    keyword    Print      'print' ;                  //  9\n    pattern    Number     /\\d+(?:\\.\\d+)?/ ;          // 10  first \\d\n    pattern    Ident      /[A-Za-z_]\\w*/ keywords ;  // 11  first [A-Z_a-z]\n    trivia     Whitespace /\\s+/ ;                    // 12  first \\s\n    trivia     Comment    /\\/\\/[^\\n]*/ ;             // 13  first [/]\n    end        EndOfInput ;                          // 14\n    error      Error ;                               // 15\n    brackets '(' ')' ;\n}\n\nProgram = Statement* EOF ;\n  // first { 'let' 'print' EOF }  follow { }\n\nStatement = hidden(LetStmt | PrintStmt) label \"statement\" sync ';' ;\n  // first { 'let' 'print' }  follow { 'let' 'print' EOF }\n\nLetStmt = 'let' Name:Ident '=' Value:Expr ';' ;\n  // first { 'let' }  follow { 'let' 'print' EOF }\n\nPrintStmt = 'print' Value:Expr ';' ;\n  // first { 'print' }  follow { 'let' 'print' EOF }\n\nExpr = pratt {\n    primary Number | Ident | node ParenExpr('(' Expr ')') ;\n    prefix 30  '-' ;\n    left 20    '*' '/' ;\n    left 10    '+' '-' ;\n} label \"expression\" ;\n  // first { '-' '(' Number Ident }  follow { ')' ';' }\n\n// node kinds: 0 Error, 1 Program, 2 LetStmt, 3 PrintStmt, 4 ParenExpr, 5 _Expr_Prefix\n//   6 _Expr_Binary, 7 _Expr_Primary\n");
     }
 }

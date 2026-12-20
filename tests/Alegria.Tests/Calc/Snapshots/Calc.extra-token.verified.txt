@@ -5,14 +5,14 @@ Program [0..24)
 │  ├─ Error [5..7)
 │  │  └─ Ident [6..7) "x"  trivia: Whitespace "␠"
 │  ├─ Assign [8..9) "="  trivia: Whitespace "␠"
-│  ├─ PrimaryExpr [9..11)
+│  ├─ _Expr_Primary [9..11)
 │  │  └─ Number [10..11) "1"  trivia: Whitespace "␠"
 │  └─ Semi [11..12) ";"
 ├─ PrintStmt [12..23)
 │  ├─ Print [13..18) "print"  trivia: Whitespace "␊"
 │  ├─ Error [18..20)
 │  │  └─ RParen [19..20) ")"  trivia: Whitespace "␠"
-│  ├─ PrimaryExpr [20..22)
+│  ├─ _Expr_Primary [20..22)
 │  │  └─ Number [21..22) "2"  trivia: Whitespace "␠"
 │  └─ Semi [22..23) ";"
 └─ EndOfInput [24..24) ""  trivia: Whitespace "␊"

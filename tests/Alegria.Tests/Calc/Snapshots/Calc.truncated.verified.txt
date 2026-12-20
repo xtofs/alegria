@@ -5,8 +5,8 @@ Program [0..13)
 │  ├─ Assign [6..7) "="  trivia: Whitespace "␠"
 │  ├─ ParenExpr [7..12)
 │  │  ├─ LParen [8..9) "("  trivia: Whitespace "␠"
-│  │  ├─ BinaryExpr [9..12)
-│  │  │  ├─ PrimaryExpr [9..10)
+│  │  ├─ _Expr_Binary [9..12)
+│  │  │  ├─ _Expr_Primary [9..10)
 │  │  │  │  └─ Number [9..10) "1"
 │  │  │  └─ Plus [11..12) "+"  trivia: Whitespace "␠"
 │  │  └─ RParen [12..12) missing

@@ -3,7 +3,7 @@ Program [0..27)
 │  ├─ Let [0..3) "let"
 │  ├─ Ident [4..5) "x"  trivia: Whitespace "␠"
 │  ├─ Assign [6..7) "="  trivia: Whitespace "␠"
-│  ├─ PrimaryExpr [7..9)
+│  ├─ _Expr_Primary [7..9)
 │  │  └─ Number [8..9) "1"  trivia: Whitespace "␠"
 │  └─ Semi [9..9) missing
 ├─ Error [9..15)
@@ -12,7 +12,7 @@ Program [0..27)
 │  └─ Semi [14..15) ";"
 ├─ PrintStmt [15..26)
 │  ├─ Print [16..21) "print"  trivia: Whitespace "␊"
-│  ├─ PrimaryExpr [21..23)
+│  ├─ _Expr_Primary [21..23)
 │  │  └─ Ident [22..23) "x"  trivia: Whitespace "␠"
 │  ├─ Error [23..25)
 │  │  └─ Error [24..25) "@"  trivia: Whitespace "␠"

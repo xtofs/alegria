@@ -130,6 +130,14 @@ public class FeatureGrammarTests
     public void Grammar_compiles_without_diagnostics() => Assert.NotNull(Parser.Value);
 
     [Fact]
+    public void Ir_listing_spells_every_construct()
+    {
+        var writer = new StringWriter { NewLine = "\n" };
+        Parser.Value.GetMethod("DumpGrammar")!.Invoke(null, [writer]);
+        Snapshot.Match(writer.ToString(), "FeatureGrammar.ir");
+    }
+
+    [Fact]
     public void Trees_of_the_sample_inputs()
     {
         var parse = Parser.Value.GetMethod("Parse", [typeof(string)])!;

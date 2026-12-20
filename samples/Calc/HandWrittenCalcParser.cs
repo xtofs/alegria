@@ -132,11 +132,11 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
             case K.Minus:
                 Bump();
                 ParseExpr(30, recovery);
-                lhs = Complete(start, (ushort)SyntaxKind.PrefixExpr);
+                lhs = Complete(start, (ushort)SyntaxKind._Expr_Prefix);
                 break;
             case K.Number or K.Ident:
                 Bump();
-                lhs = Complete(start, (ushort)SyntaxKind.PrimaryExpr);
+                lhs = Complete(start, (ushort)SyntaxKind._Expr_Primary);
                 break;
             case K.LParen:
                 Bump();
@@ -172,7 +172,7 @@ public sealed partial class HandWrittenCalcParser : ParserBase, IParser
             var binary = Precede(lhs);
             Bump();
             ParseExpr(rightPower, recovery);
-            lhs = Complete(binary, (ushort)SyntaxKind.BinaryExpr);
+            lhs = Complete(binary, (ushort)SyntaxKind._Expr_Binary);
         }
         OnExit(CalcRuleId.Expr);
     }

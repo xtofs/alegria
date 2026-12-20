@@ -2,85 +2,85 @@
 ProgramSyntax [0..35)
   ~ LetStmtSyntax [0..10)
     .Name = Ident "x"
-    .Value = PrimaryExprSyntax [7..9)
+    .Value = _Expr_PrimarySyntax [7..9)
       .Value = Number "1"
   ~ LetStmtSyntax [10..25)
     .Name = Ident "y"
-    .Value = BinaryExprSyntax [18..24)
-      .Left = PrimaryExprSyntax [18..20)
+    .Value = _Expr_BinarySyntax [18..24)
+      .Left = _Expr_PrimarySyntax [18..20)
         .Value = Ident "x"
       .Operator = Plus "+"
-      .Right = PrimaryExprSyntax [22..24)
+      .Right = _Expr_PrimarySyntax [22..24)
         .Value = Number "2"
   ~ PrintStmtSyntax [25..34)
-    .Value = PrimaryExprSyntax [31..33)
+    .Value = _Expr_PrimarySyntax [31..33)
       .Value = Ident "y"
 === empty
 ProgramSyntax [0..0)
 === no-newline
 ProgramSyntax [0..8)
   ~ PrintStmtSyntax [0..8)
-    .Value = PrimaryExprSyntax [5..7)
+    .Value = _Expr_PrimarySyntax [5..7)
       .Value = Number "1"
 === precedence
 ProgramSyntax [0..136)
   ~ PrintStmtSyntax [0..85)
-    .Value = BinaryExprSyntax [66..84)
-      .Left = BinaryExprSyntax [66..76)
-        .Left = PrimaryExprSyntax [66..68)
+    .Value = _Expr_BinarySyntax [66..84)
+      .Left = _Expr_BinarySyntax [66..76)
+        .Left = _Expr_PrimarySyntax [66..68)
           .Value = Number "1"
         .Operator = Plus "+"
-        .Right = BinaryExprSyntax [70..76)
-          .Left = PrimaryExprSyntax [70..72)
+        .Right = _Expr_BinarySyntax [70..76)
+          .Left = _Expr_PrimarySyntax [70..72)
             .Value = Number "2"
           .Operator = Star "*"
-          .Right = PrimaryExprSyntax [74..76)
+          .Right = _Expr_PrimarySyntax [74..76)
             .Value = Number "3"
       .Operator = Minus "-"
-      .Right = BinaryExprSyntax [78..84)
-        .Left = PrimaryExprSyntax [78..80)
+      .Right = _Expr_BinarySyntax [78..84)
+        .Left = _Expr_PrimarySyntax [78..80)
           .Value = Number "4"
         .Operator = Slash "/"
-        .Right = PrimaryExprSyntax [82..84)
+        .Right = _Expr_PrimarySyntax [82..84)
           .Value = Number "5"
   ~ PrintStmtSyntax [85..107)
-    .Value = BinaryExprSyntax [91..106)
-      .Left = PrefixExprSyntax [91..94)
+    .Value = _Expr_BinarySyntax [91..106)
+      .Left = _Expr_PrefixSyntax [91..94)
         .Operator = Minus "-"
-        .Operand = PrimaryExprSyntax [93..94)
+        .Operand = _Expr_PrimarySyntax [93..94)
           .Value = Ident "x"
       .Operator = Star "*"
       .Right = ParenExprSyntax [96..106)
-        ~ BinaryExprSyntax [98..105)
-          .Left = PrimaryExprSyntax [98..99)
+        ~ _Expr_BinarySyntax [98..105)
+          .Left = _Expr_PrimarySyntax [98..99)
             .Value = Ident "y"
           .Operator = Plus "+"
-          .Right = PrimaryExprSyntax [101..105)
+          .Right = _Expr_PrimarySyntax [101..105)
             .Value = Number "2.5"
   ~ PrintStmtSyntax [107..124)
-    .Value = BinaryExprSyntax [113..123)
-      .Left = BinaryExprSyntax [113..119)
-        .Left = PrimaryExprSyntax [113..115)
+    .Value = _Expr_BinarySyntax [113..123)
+      .Left = _Expr_BinarySyntax [113..119)
+        .Left = _Expr_PrimarySyntax [113..115)
           .Value = Number "1"
         .Operator = Minus "-"
-        .Right = PrimaryExprSyntax [117..119)
+        .Right = _Expr_PrimarySyntax [117..119)
           .Value = Number "2"
       .Operator = Minus "-"
-      .Right = PrimaryExprSyntax [121..123)
+      .Right = _Expr_PrimarySyntax [121..123)
         .Value = Number "3"
   ~ PrintStmtSyntax [124..135)
-    .Value = PrefixExprSyntax [130..134)
+    .Value = _Expr_PrefixSyntax [130..134)
       .Operator = Minus "-"
-      .Operand = PrefixExprSyntax [132..134)
+      .Operand = _Expr_PrefixSyntax [132..134)
         .Operator = Minus "-"
-        .Operand = PrimaryExprSyntax [133..134)
+        .Operand = _Expr_PrimarySyntax [133..134)
           .Value = Number "4"
 === trivia
 ProgramSyntax [0..112)
   ~ LetStmtSyntax [0..39)
     .Name = Ident "answer"
-    .Value = PrimaryExprSyntax [35..37)
+    .Value = _Expr_PrimarySyntax [35..37)
       .Value = Number "42"
   ~ PrintStmtSyntax [39..76)
-    .Value = PrimaryExprSyntax [67..74)
+    .Value = _Expr_PrimarySyntax [67..74)
       .Value = Ident "answer"

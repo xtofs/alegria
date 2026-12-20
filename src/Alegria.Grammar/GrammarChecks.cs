@@ -30,6 +30,37 @@ internal static class GrammarChecks
             if (rule.Body is Pratt p)
                 CheckPratt(a, rule, p);
             CheckLabels(a, rule);
+            CheckReservedNames(a, rule);
+        }
+    }
+
+    // AL0310: names starting with '_' are kept for generated node kinds such as _Expr_Binary.
+    private static void CheckReservedNames(GrammarAnalysis a, RuleModel rule)
+    {
+        if (rule.Name.StartsWith("_", System.StringComparison.Ordinal))
+        {
+            a.Report(GrammarDiagnosticIds.ReservedName, GrammarSeverity.Error, rule.Name, rule.Loc,
+                $"Rule name '{rule.Name}' starts with '_'; such names are kept for the node kinds of Pratt rules (_Expr_Binary).");
+        }
+        foreach (InlineNode n in Descendants(rule.Body).OfType<InlineNode>())
+        {
+            if (n.Kind.StartsWith("_", System.StringComparison.Ordinal))
+            {
+                a.Report(GrammarDiagnosticIds.ReservedName, GrammarSeverity.Error, rule.Name, n.Loc,
+                    $"Node kind '{n.Kind}' starts with '_'; such names are kept for the node kinds of Pratt rules (_Expr_Binary).");
+            }
+        }
+    }
+
+    private static IEnumerable<Expr> Descendants(Expr e)
+    {
+        yield return e;
+        foreach (Expr child in GrammarAnalysis.Children(e))
+        {
+            foreach (Expr d in Descendants(child))
+            {
+                yield return d;
+            }
         }
     }
 

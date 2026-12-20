@@ -20,9 +20,9 @@ namespace Demo.Calc
             SyntaxKind.LetStmt => node.As<LetStmtSyntax>(),
             SyntaxKind.PrintStmt => node.As<PrintStmtSyntax>(),
             SyntaxKind.ParenExpr => node.As<ParenExprSyntax>(),
-            SyntaxKind.PrefixExpr => node.As<PrefixExprSyntax>(),
-            SyntaxKind.BinaryExpr => node.As<BinaryExprSyntax>(),
-            SyntaxKind.PrimaryExpr => node.As<PrimaryExprSyntax>(),
+            SyntaxKind._Expr_Prefix => node.As<_Expr_PrefixSyntax>(),
+            SyntaxKind._Expr_Binary => node.As<_Expr_BinarySyntax>(),
+            SyntaxKind._Expr_Primary => node.As<_Expr_PrimarySyntax>(),
             _ => null,
         };
     }
@@ -32,7 +32,7 @@ namespace Demo.Calc
     {
     }
 
-    /// <summary>The node kinds of <c>Expr</c>: <see cref="ParenExprSyntax"/>, <see cref="PrefixExprSyntax"/>, <see cref="BinaryExprSyntax"/>, <see cref="PrimaryExprSyntax"/>.</summary>
+    /// <summary>The node kinds of <c>Expr</c>: <see cref="ParenExprSyntax"/>, <see cref="_Expr_PrefixSyntax"/>, <see cref="_Expr_BinarySyntax"/>, <see cref="_Expr_PrimarySyntax"/>.</summary>
     public interface IExprSyntax : global::Alegria.ISyntaxWrapper
     {
     }
@@ -58,7 +58,7 @@ namespace Demo.Calc
     /// <summary>Typed view of a <c>LetStmt</c> node of <see cref="CalcParser"/>.</summary>
     public sealed partial class LetStmtSyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<LetStmtSyntax>, IStatementSyntax
     {
-        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Token((ushort)K.Let), S.Label(0, S.Token((ushort)K.Ident)), S.Token((ushort)K.Assign), S.Label(1, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind.PrefixExpr, (ushort)CalcParser.SyntaxKind.BinaryExpr, (ushort)CalcParser.SyntaxKind.PrimaryExpr)), S.Token((ushort)K.Semi));
+        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Token((ushort)K.Let), S.Label(0, S.Token((ushort)K.Ident)), S.Token((ushort)K.Assign), S.Label(1, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind._Expr_Prefix, (ushort)CalcParser.SyntaxKind._Expr_Binary, (ushort)CalcParser.SyntaxKind._Expr_Primary)), S.Token((ushort)K.Semi));
 
         private LetStmtSyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
 
@@ -75,14 +75,14 @@ namespace Demo.Calc
         /// <summary><c>Name</c>: Ident; a missing token if absent.</summary>
         public global::Alegria.SyntaxToken Name => GetToken(0, (ushort)K.Ident);
 
-        /// <summary><c>Value</c>: ParenExpr or PrefixExpr or BinaryExpr or PrimaryExpr.</summary>
+        /// <summary><c>Value</c>: ParenExpr or _Expr_Prefix or _Expr_Binary or _Expr_Primary.</summary>
         public IExprSyntax? Value => CalcParser.Wrap(GetNode(1)) as IExprSyntax;
     }
 
     /// <summary>Typed view of a <c>PrintStmt</c> node of <see cref="CalcParser"/>.</summary>
     public sealed partial class PrintStmtSyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<PrintStmtSyntax>, IStatementSyntax
     {
-        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Token((ushort)K.Print), S.Label(0, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind.PrefixExpr, (ushort)CalcParser.SyntaxKind.BinaryExpr, (ushort)CalcParser.SyntaxKind.PrimaryExpr)), S.Token((ushort)K.Semi));
+        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Token((ushort)K.Print), S.Label(0, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind._Expr_Prefix, (ushort)CalcParser.SyntaxKind._Expr_Binary, (ushort)CalcParser.SyntaxKind._Expr_Primary)), S.Token((ushort)K.Semi));
 
         private PrintStmtSyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
 
@@ -96,14 +96,14 @@ namespace Demo.Calc
         /// <inheritdoc/>
         protected override int LabelCount => 1;
 
-        /// <summary><c>Value</c>: ParenExpr or PrefixExpr or BinaryExpr or PrimaryExpr.</summary>
+        /// <summary><c>Value</c>: ParenExpr or _Expr_Prefix or _Expr_Binary or _Expr_Primary.</summary>
         public IExprSyntax? Value => CalcParser.Wrap(GetNode(0)) as IExprSyntax;
     }
 
     /// <summary>Typed view of a <c>ParenExpr</c> node of <see cref="CalcParser"/>.</summary>
     public sealed partial class ParenExprSyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<ParenExprSyntax>, IExprSyntax
     {
-        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Token((ushort)K.LParen), S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind.PrefixExpr, (ushort)CalcParser.SyntaxKind.BinaryExpr, (ushort)CalcParser.SyntaxKind.PrimaryExpr), S.Token((ushort)K.RParen));
+        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Token((ushort)K.LParen), S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind._Expr_Prefix, (ushort)CalcParser.SyntaxKind._Expr_Binary, (ushort)CalcParser.SyntaxKind._Expr_Primary), S.Token((ushort)K.RParen));
 
         private ParenExprSyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
 
@@ -118,16 +118,16 @@ namespace Demo.Calc
         protected override int LabelCount => 0;
     }
 
-    /// <summary>Typed view of a <c>PrefixExpr</c> node of <see cref="CalcParser"/>.</summary>
-    public sealed partial class PrefixExprSyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<PrefixExprSyntax>, IExprSyntax
+    /// <summary>Typed view of a <c>_Expr_Prefix</c> node of <see cref="CalcParser"/>.</summary>
+    public sealed partial class _Expr_PrefixSyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<_Expr_PrefixSyntax>, IExprSyntax
     {
-        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Label(0, S.Token((ushort)K.Minus)), S.Label(1, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind.PrefixExpr, (ushort)CalcParser.SyntaxKind.BinaryExpr, (ushort)CalcParser.SyntaxKind.PrimaryExpr)));
+        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Label(0, S.Token((ushort)K.Minus)), S.Label(1, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind._Expr_Prefix, (ushort)CalcParser.SyntaxKind._Expr_Binary, (ushort)CalcParser.SyntaxKind._Expr_Primary)));
 
-        private PrefixExprSyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
+        private _Expr_PrefixSyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
 
-        static bool global::Alegria.ISyntaxWrapper<PrefixExprSyntax>.CanWrap(ushort kind) => kind == (ushort)CalcParser.SyntaxKind.PrefixExpr;
+        static bool global::Alegria.ISyntaxWrapper<_Expr_PrefixSyntax>.CanWrap(ushort kind) => kind == (ushort)CalcParser.SyntaxKind._Expr_Prefix;
 
-        static PrefixExprSyntax global::Alegria.ISyntaxWrapper<PrefixExprSyntax>.Create(global::Alegria.SyntaxNode node) => new(node);
+        static _Expr_PrefixSyntax global::Alegria.ISyntaxWrapper<_Expr_PrefixSyntax>.Create(global::Alegria.SyntaxNode node) => new(node);
 
         /// <inheritdoc/>
         protected override global::Alegria.SyntaxShape Shape => __Shape;
@@ -138,20 +138,20 @@ namespace Demo.Calc
         /// <summary><c>Operator</c>: Minus; a missing token if absent.</summary>
         public global::Alegria.SyntaxToken Operator => GetToken(0, (ushort)K.Minus);
 
-        /// <summary><c>Operand</c>: ParenExpr or PrefixExpr or BinaryExpr or PrimaryExpr.</summary>
+        /// <summary><c>Operand</c>: ParenExpr or _Expr_Prefix or _Expr_Binary or _Expr_Primary.</summary>
         public IExprSyntax? Operand => CalcParser.Wrap(GetNode(1)) as IExprSyntax;
     }
 
-    /// <summary>Typed view of a <c>BinaryExpr</c> node of <see cref="CalcParser"/>.</summary>
-    public sealed partial class BinaryExprSyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<BinaryExprSyntax>, IExprSyntax
+    /// <summary>Typed view of a <c>_Expr_Binary</c> node of <see cref="CalcParser"/>.</summary>
+    public sealed partial class _Expr_BinarySyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<_Expr_BinarySyntax>, IExprSyntax
     {
-        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Label(0, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind.PrefixExpr, (ushort)CalcParser.SyntaxKind.BinaryExpr, (ushort)CalcParser.SyntaxKind.PrimaryExpr)), S.Label(1, S.Token((ushort)K.Star, (ushort)K.Slash, (ushort)K.Plus, (ushort)K.Minus)), S.Label(2, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind.PrefixExpr, (ushort)CalcParser.SyntaxKind.BinaryExpr, (ushort)CalcParser.SyntaxKind.PrimaryExpr)));
+        private static readonly global::Alegria.SyntaxShape __Shape = S.Seq(S.Label(0, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind._Expr_Prefix, (ushort)CalcParser.SyntaxKind._Expr_Binary, (ushort)CalcParser.SyntaxKind._Expr_Primary)), S.Label(1, S.Token((ushort)K.Star, (ushort)K.Slash, (ushort)K.Plus, (ushort)K.Minus)), S.Label(2, S.Node((ushort)CalcParser.SyntaxKind.ParenExpr, (ushort)CalcParser.SyntaxKind._Expr_Prefix, (ushort)CalcParser.SyntaxKind._Expr_Binary, (ushort)CalcParser.SyntaxKind._Expr_Primary)));
 
-        private BinaryExprSyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
+        private _Expr_BinarySyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
 
-        static bool global::Alegria.ISyntaxWrapper<BinaryExprSyntax>.CanWrap(ushort kind) => kind == (ushort)CalcParser.SyntaxKind.BinaryExpr;
+        static bool global::Alegria.ISyntaxWrapper<_Expr_BinarySyntax>.CanWrap(ushort kind) => kind == (ushort)CalcParser.SyntaxKind._Expr_Binary;
 
-        static BinaryExprSyntax global::Alegria.ISyntaxWrapper<BinaryExprSyntax>.Create(global::Alegria.SyntaxNode node) => new(node);
+        static _Expr_BinarySyntax global::Alegria.ISyntaxWrapper<_Expr_BinarySyntax>.Create(global::Alegria.SyntaxNode node) => new(node);
 
         /// <inheritdoc/>
         protected override global::Alegria.SyntaxShape Shape => __Shape;
@@ -159,26 +159,26 @@ namespace Demo.Calc
         /// <inheritdoc/>
         protected override int LabelCount => 3;
 
-        /// <summary><c>Left</c>: ParenExpr or PrefixExpr or BinaryExpr or PrimaryExpr.</summary>
+        /// <summary><c>Left</c>: ParenExpr or _Expr_Prefix or _Expr_Binary or _Expr_Primary.</summary>
         public IExprSyntax? Left => CalcParser.Wrap(GetNode(0)) as IExprSyntax;
 
         /// <summary><c>Operator</c>: Star or Slash or Plus or Minus; a missing token if absent.</summary>
         public global::Alegria.SyntaxToken Operator => GetToken(1, (ushort)K.Star);
 
-        /// <summary><c>Right</c>: ParenExpr or PrefixExpr or BinaryExpr or PrimaryExpr.</summary>
+        /// <summary><c>Right</c>: ParenExpr or _Expr_Prefix or _Expr_Binary or _Expr_Primary.</summary>
         public IExprSyntax? Right => CalcParser.Wrap(GetNode(2)) as IExprSyntax;
     }
 
-    /// <summary>Typed view of a <c>PrimaryExpr</c> node of <see cref="CalcParser"/>.</summary>
-    public sealed partial class PrimaryExprSyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<PrimaryExprSyntax>, IExprSyntax
+    /// <summary>Typed view of a <c>_Expr_Primary</c> node of <see cref="CalcParser"/>.</summary>
+    public sealed partial class _Expr_PrimarySyntax : global::Alegria.SyntaxWrapper, global::Alegria.ISyntaxWrapper<_Expr_PrimarySyntax>, IExprSyntax
     {
         private static readonly global::Alegria.SyntaxShape __Shape = S.Label(0, S.Token((ushort)K.Number, (ushort)K.Ident));
 
-        private PrimaryExprSyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
+        private _Expr_PrimarySyntax(global::Alegria.SyntaxNode syntax) : base(syntax) { }
 
-        static bool global::Alegria.ISyntaxWrapper<PrimaryExprSyntax>.CanWrap(ushort kind) => kind == (ushort)CalcParser.SyntaxKind.PrimaryExpr;
+        static bool global::Alegria.ISyntaxWrapper<_Expr_PrimarySyntax>.CanWrap(ushort kind) => kind == (ushort)CalcParser.SyntaxKind._Expr_Primary;
 
-        static PrimaryExprSyntax global::Alegria.ISyntaxWrapper<PrimaryExprSyntax>.Create(global::Alegria.SyntaxNode node) => new(node);
+        static _Expr_PrimarySyntax global::Alegria.ISyntaxWrapper<_Expr_PrimarySyntax>.Create(global::Alegria.SyntaxNode node) => new(node);
 
         /// <inheritdoc/>
         protected override global::Alegria.SyntaxShape Shape => __Shape;
@@ -208,9 +208,9 @@ namespace Demo.Calc
                 case CalcParser.SyntaxKind.LetStmt: return VisitLetStmt(node.Syntax.As<LetStmtSyntax>()!);
                 case CalcParser.SyntaxKind.PrintStmt: return VisitPrintStmt(node.Syntax.As<PrintStmtSyntax>()!);
                 case CalcParser.SyntaxKind.ParenExpr: return VisitParenExpr(node.Syntax.As<ParenExprSyntax>()!);
-                case CalcParser.SyntaxKind.PrefixExpr: return VisitPrefixExpr(node.Syntax.As<PrefixExprSyntax>()!);
-                case CalcParser.SyntaxKind.BinaryExpr: return VisitBinaryExpr(node.Syntax.As<BinaryExprSyntax>()!);
-                case CalcParser.SyntaxKind.PrimaryExpr: return VisitPrimaryExpr(node.Syntax.As<PrimaryExprSyntax>()!);
+                case CalcParser.SyntaxKind._Expr_Prefix: return Visit_Expr_Prefix(node.Syntax.As<_Expr_PrefixSyntax>()!);
+                case CalcParser.SyntaxKind._Expr_Binary: return Visit_Expr_Binary(node.Syntax.As<_Expr_BinarySyntax>()!);
+                case CalcParser.SyntaxKind._Expr_Primary: return Visit_Expr_Primary(node.Syntax.As<_Expr_PrimarySyntax>()!);
                 default: return DefaultVisit(node);
             }
         }
@@ -230,14 +230,14 @@ namespace Demo.Calc
         /// <summary>Visits a <c>ParenExpr</c> node; the default visits its child nodes.</summary>
         public virtual TResult? VisitParenExpr(ParenExprSyntax node) => DefaultVisit(node);
 
-        /// <summary>Visits a <c>PrefixExpr</c> node; the default visits its child nodes.</summary>
-        public virtual TResult? VisitPrefixExpr(PrefixExprSyntax node) => DefaultVisit(node);
+        /// <summary>Visits a <c>_Expr_Prefix</c> node; the default visits its child nodes.</summary>
+        public virtual TResult? Visit_Expr_Prefix(_Expr_PrefixSyntax node) => DefaultVisit(node);
 
-        /// <summary>Visits a <c>BinaryExpr</c> node; the default visits its child nodes.</summary>
-        public virtual TResult? VisitBinaryExpr(BinaryExprSyntax node) => DefaultVisit(node);
+        /// <summary>Visits a <c>_Expr_Binary</c> node; the default visits its child nodes.</summary>
+        public virtual TResult? Visit_Expr_Binary(_Expr_BinarySyntax node) => DefaultVisit(node);
 
-        /// <summary>Visits a <c>PrimaryExpr</c> node; the default visits its child nodes.</summary>
-        public virtual TResult? VisitPrimaryExpr(PrimaryExprSyntax node) => DefaultVisit(node);
+        /// <summary>Visits a <c>_Expr_Primary</c> node; the default visits its child nodes.</summary>
+        public virtual TResult? Visit_Expr_Primary(_Expr_PrimarySyntax node) => DefaultVisit(node);
     }
 
     /// <summary>
@@ -257,9 +257,9 @@ namespace Demo.Calc
                 case CalcParser.SyntaxKind.LetStmt: VisitLetStmt(node.Syntax.As<LetStmtSyntax>()!); break;
                 case CalcParser.SyntaxKind.PrintStmt: VisitPrintStmt(node.Syntax.As<PrintStmtSyntax>()!); break;
                 case CalcParser.SyntaxKind.ParenExpr: VisitParenExpr(node.Syntax.As<ParenExprSyntax>()!); break;
-                case CalcParser.SyntaxKind.PrefixExpr: VisitPrefixExpr(node.Syntax.As<PrefixExprSyntax>()!); break;
-                case CalcParser.SyntaxKind.BinaryExpr: VisitBinaryExpr(node.Syntax.As<BinaryExprSyntax>()!); break;
-                case CalcParser.SyntaxKind.PrimaryExpr: VisitPrimaryExpr(node.Syntax.As<PrimaryExprSyntax>()!); break;
+                case CalcParser.SyntaxKind._Expr_Prefix: Visit_Expr_Prefix(node.Syntax.As<_Expr_PrefixSyntax>()!); break;
+                case CalcParser.SyntaxKind._Expr_Binary: Visit_Expr_Binary(node.Syntax.As<_Expr_BinarySyntax>()!); break;
+                case CalcParser.SyntaxKind._Expr_Primary: Visit_Expr_Primary(node.Syntax.As<_Expr_PrimarySyntax>()!); break;
                 default: DefaultVisit(node); break;
             }
         }
@@ -279,14 +279,14 @@ namespace Demo.Calc
         /// <summary>Visits a <c>ParenExpr</c> node; the default visits its children.</summary>
         public virtual void VisitParenExpr(ParenExprSyntax node) => DefaultVisit(node);
 
-        /// <summary>Visits a <c>PrefixExpr</c> node; the default visits its children.</summary>
-        public virtual void VisitPrefixExpr(PrefixExprSyntax node) => DefaultVisit(node);
+        /// <summary>Visits a <c>_Expr_Prefix</c> node; the default visits its children.</summary>
+        public virtual void Visit_Expr_Prefix(_Expr_PrefixSyntax node) => DefaultVisit(node);
 
-        /// <summary>Visits a <c>BinaryExpr</c> node; the default visits its children.</summary>
-        public virtual void VisitBinaryExpr(BinaryExprSyntax node) => DefaultVisit(node);
+        /// <summary>Visits a <c>_Expr_Binary</c> node; the default visits its children.</summary>
+        public virtual void Visit_Expr_Binary(_Expr_BinarySyntax node) => DefaultVisit(node);
 
-        /// <summary>Visits a <c>PrimaryExpr</c> node; the default visits its children.</summary>
-        public virtual void VisitPrimaryExpr(PrimaryExprSyntax node) => DefaultVisit(node);
+        /// <summary>Visits a <c>_Expr_Primary</c> node; the default visits its children.</summary>
+        public virtual void Visit_Expr_Primary(_Expr_PrimarySyntax node) => DefaultVisit(node);
     }
 
     /// <summary>
@@ -306,9 +306,9 @@ namespace Demo.Calc
                 case CalcParser.SyntaxKind.LetStmt: return VisitLetStmt(node.Syntax.As<LetStmtSyntax>()!);
                 case CalcParser.SyntaxKind.PrintStmt: return VisitPrintStmt(node.Syntax.As<PrintStmtSyntax>()!);
                 case CalcParser.SyntaxKind.ParenExpr: return VisitParenExpr(node.Syntax.As<ParenExprSyntax>()!);
-                case CalcParser.SyntaxKind.PrefixExpr: return VisitPrefixExpr(node.Syntax.As<PrefixExprSyntax>()!);
-                case CalcParser.SyntaxKind.BinaryExpr: return VisitBinaryExpr(node.Syntax.As<BinaryExprSyntax>()!);
-                case CalcParser.SyntaxKind.PrimaryExpr: return VisitPrimaryExpr(node.Syntax.As<PrimaryExprSyntax>()!);
+                case CalcParser.SyntaxKind._Expr_Prefix: return Visit_Expr_Prefix(node.Syntax.As<_Expr_PrefixSyntax>()!);
+                case CalcParser.SyntaxKind._Expr_Binary: return Visit_Expr_Binary(node.Syntax.As<_Expr_BinarySyntax>()!);
+                case CalcParser.SyntaxKind._Expr_Primary: return Visit_Expr_Primary(node.Syntax.As<_Expr_PrimarySyntax>()!);
                 default: return DefaultVisit(node);
             }
         }
@@ -328,13 +328,13 @@ namespace Demo.Calc
         /// <summary>Rewrites a <c>ParenExpr</c> node; the default rewrites its children.</summary>
         public virtual global::Alegria.ISyntaxWrapper? VisitParenExpr(ParenExprSyntax node) => DefaultVisit(node);
 
-        /// <summary>Rewrites a <c>PrefixExpr</c> node; the default rewrites its children.</summary>
-        public virtual global::Alegria.ISyntaxWrapper? VisitPrefixExpr(PrefixExprSyntax node) => DefaultVisit(node);
+        /// <summary>Rewrites a <c>_Expr_Prefix</c> node; the default rewrites its children.</summary>
+        public virtual global::Alegria.ISyntaxWrapper? Visit_Expr_Prefix(_Expr_PrefixSyntax node) => DefaultVisit(node);
 
-        /// <summary>Rewrites a <c>BinaryExpr</c> node; the default rewrites its children.</summary>
-        public virtual global::Alegria.ISyntaxWrapper? VisitBinaryExpr(BinaryExprSyntax node) => DefaultVisit(node);
+        /// <summary>Rewrites a <c>_Expr_Binary</c> node; the default rewrites its children.</summary>
+        public virtual global::Alegria.ISyntaxWrapper? Visit_Expr_Binary(_Expr_BinarySyntax node) => DefaultVisit(node);
 
-        /// <summary>Rewrites a <c>PrimaryExpr</c> node; the default rewrites its children.</summary>
-        public virtual global::Alegria.ISyntaxWrapper? VisitPrimaryExpr(PrimaryExprSyntax node) => DefaultVisit(node);
+        /// <summary>Rewrites a <c>_Expr_Primary</c> node; the default rewrites its children.</summary>
+        public virtual global::Alegria.ISyntaxWrapper? Visit_Expr_Primary(_Expr_PrimarySyntax node) => DefaultVisit(node);
     }
 }

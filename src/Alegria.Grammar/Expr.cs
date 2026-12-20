@@ -71,20 +71,25 @@ public sealed record EndOfInput(SourceLocation Loc) : Expr(Loc);
 /// <summary><c>External(first: ...)</c>: a hand-written rule.</summary>
 public sealed record External(EquatableArray<string> First, SourceLocation Loc) : Expr(Loc);
 
-/// <summary>Node kind names used by Pratt rules.</summary>
+/// <summary>
+/// Node kind names a Pratt rule produces: <c>_Rule_Prefix</c>, <c>_Rule_Postfix</c>,
+/// <c>_Rule_Binary</c> and <c>_Rule_Primary</c>, such as <c>_Expr_Binary</c>. They are C#
+/// identifiers that no grammar can declare, because grammar names may not start with <c>_</c>
+/// (AL0310), and two Pratt rules never share one.
+/// </summary>
 public static class PrattNodeKinds
 {
     /// <summary>Prefix operator applied to an operand.</summary>
-    public const string Prefix = "PrefixExpr";
+    public static string Prefix(string rule) => "_" + rule + "_Prefix";
 
     /// <summary>Postfix operator applied to an operand.</summary>
-    public const string Postfix = "PostfixExpr";
+    public static string Postfix(string rule) => "_" + rule + "_Postfix";
 
     /// <summary>Infix operator between two operands.</summary>
-    public const string Binary = "BinaryExpr";
+    public static string Binary(string rule) => "_" + rule + "_Binary";
 
     /// <summary>A primary that is a token or a rule (inline nodes keep their own kind).</summary>
-    public const string Primary = "PrimaryExpr";
+    public static string Primary(string rule) => "_" + rule + "_Primary";
 }
 
 /// <summary>

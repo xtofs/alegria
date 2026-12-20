@@ -11,20 +11,24 @@ namespace Alegria.Tests.Grammar;
 public class FirstCharsTests
 {
     [Theory]
-    [InlineData(@"\G\d+(?:\.\d+)?", "[0-9 +Digit]", false)]
+    [InlineData(@"\G\d+(?:\.\d+)?", @"\d", false)]
     [InlineData(@"\G[A-Za-z_]\w*", "[A-Z_a-z]", false)]
     [InlineData(@"\G//[^\n]*", "[/]", false)]
-    [InlineData(@"\G-?(?:0|[1-9][0-9]*)", "[-0-9]", false)]
+    [InlineData(@"\G-?(?:0|[1-9][0-9]*)", @"[\-0-9]", false)]
     [InlineData(@"\Ga?b*c", "[a-c]", false)]
-    [InlineData(@"\G(?<n>x|y)z", "[x-y]", false)]
-    [InlineData(@"\G[^a]", @"[\x00-`b-\x7F +Any]", false)]
+    [InlineData(@"\G(?<n>x|y)z", "[xy]", false)]
+    [InlineData(@"\G[^a]", "[^a]", false)]
     [InlineData(@"\G(?=a)a", "[a]", false)]
     [InlineData(@"\G/\*(?:[^*]|\*(?!/))*\*/", "[/]", false)]
     [InlineData(@"\G(?<!x)(?!b)[a-c]", "[a-c]", false)]
-    [InlineData(@"\G\p{L}+", "any", true)]
-    [InlineData(@"\G(?i)abc", "any", true)]
-    [InlineData(@"\G[a-c-]", "[-a-c]", false)]
+    [InlineData(@"\G\p{L}+", @"[\s\S]", true)]
+    [InlineData(@"\G(?i)abc", @"[\s\S]", true)]
+    [InlineData(@"\G[a-c-]", @"[\-a-c]", false)]
     [InlineData(@"\G\x41B", "[A]", false)]
+    [InlineData(@"\G[ \t\r\n]+", @"[\t\n\r ]", false)]
+    [InlineData(@"\G[^""\\$\r\n]", @"[^\n\r""$\\]", false)]
+    [InlineData(@"\G\s+", @"\s", false)]
+    [InlineData(@"\G[\w$]", @"[\w$]", false)]
     public void Computes_first_characters_from_the_regex_subset(string pattern, string expected, bool fellBack)
     {
         FirstCharsResult result = FirstChars.Compute(pattern);
@@ -146,6 +150,6 @@ public class GrammarPrinterTests
         GrammarInterpreter json = GrammarInterpreter.Create<JsonParser>();
         var stdout = new System.IO.StringWriter { NewLine = "\n" };
         json.DumpGrammar(stdout);
-        Assert.StartsWith("Grammar Demo.Json.JsonParser  start: Document\n", stdout.ToString());
+        Assert.StartsWith("grammar JsonParser namespace Demo.Json ;\n", stdout.ToString());
     }
 }

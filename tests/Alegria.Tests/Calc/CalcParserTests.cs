@@ -101,12 +101,12 @@ public class CalcParserTests
             0: Start Program
             1: Start PrintStmt
             2: Token Print #0
-            3: Start PrimaryExpr forward-parent=6
+            3: Start _Expr_Primary forward-parent=6
             4: Token Number #1
             5: Finish
-            6: Start BinaryExpr
+            6: Start _Expr_Binary
             7: Token Plus #2
-            8: Start PrimaryExpr
+            8: Start _Expr_Primary
             9: Token Number #3
             10: Finish
             11: Finish
@@ -199,10 +199,10 @@ public class CalcParserTests
 
     private static string Bracket(SyntaxNode node) => (CalcSyntaxKind)node.Kind switch
     {
-        CalcSyntaxKind.PrimaryExpr => node.DescendantTokens().Single().Text,
-        CalcSyntaxKind.PrefixExpr => "(-" + Bracket(node.ChildNodes().Single()) + ")",
+        CalcSyntaxKind._Expr_Primary => node.DescendantTokens().Single().Text,
+        CalcSyntaxKind._Expr_Prefix => "(-" + Bracket(node.ChildNodes().Single()) + ")",
         CalcSyntaxKind.ParenExpr => "(" + Bracket(node.ChildNodes().Single()) + ")",
-        CalcSyntaxKind.BinaryExpr => "(" + Bracket(node.ChildNodes().First()) + " " +
+        CalcSyntaxKind._Expr_Binary => "(" + Bracket(node.ChildNodes().First()) + " " +
             node.ChildNodesAndTokens().First(e => e.IsToken).AsToken.Text + " " + Bracket(node.ChildNodes().Last()) + ")",
         var other => throw new InvalidOperationException(other.ToString()),
     };

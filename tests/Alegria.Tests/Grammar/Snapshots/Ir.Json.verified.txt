@@ -1,75 +1,37 @@
-Grammar Demo.Json.JsonParser  start: Document
-├─ Lexer JsonLexer  tokens: JsonToken
-│  ├─ LBrace = 0  literal '{'
-│  ├─ RBrace = 1  literal '}'
-│  ├─ LBracket = 2  literal '['
-│  ├─ RBracket = 3  literal ']'
-│  ├─ Colon = 4  literal ':'
-│  ├─ Comma = 5  literal ','
-│  ├─ True = 6  literal 'true'
-│  ├─ False = 7  literal 'false'
-│  ├─ Null = 8  literal 'null'
-│  ├─ String = 9  pattern `\G"(?:[^"\\\u0000-\u001F]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*"`  first: ["]
-│  ├─ Number = 10  pattern `\G-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?`  first: [-0-9]
-│  ├─ Whitespace = 11  trivia `\G[ \t\r\n]+`  first: [\x09-\x0A\x0D\x20]
-│  ├─ EndOfInput = 12  end of input
-│  ├─ Error = 13  error token
-│  └─ Brackets LBrace RBrace, LBracket RBracket
-├─ Rules
-│  ├─ Document
-│  │  ├─ FIRST  { '{', '[', 'true', 'false', 'null', String, Number }
-│  │  ├─ FOLLOW { }
-│  │  └─ Seq
-│  │     ├─ As "Value"
-│  │     │  └─ Rule Value
-│  │     └─ EndOfInput
-│  ├─ Value  (hidden, label "value")
-│  │  ├─ FIRST  { '{', '[', 'true', 'false', 'null', String, Number }
-│  │  ├─ FOLLOW { '}', ']', ',', end of input }
-│  │  └─ Choice
-│  │     ├─ Rule Object
-│  │     ├─ Rule Array
-│  │     ├─ Token String
-│  │     ├─ Token Number
-│  │     ├─ Token 'true'
-│  │     ├─ Token 'false'
-│  │     └─ Token 'null'
-│  ├─ Object
-│  │  ├─ FIRST  { '{' }
-│  │  ├─ FOLLOW { '}', ']', ',', end of input }
-│  │  └─ Seq
-│  │     ├─ Token '{'
-│  │     ├─ As "Members"
-│  │     │  └─ SeparatedBy
-│  │     │     ├─ element
-│  │     │     │  └─ Rule Member
-│  │     │     └─ separator
-│  │     │        └─ Token ','
-│  │     └─ Token '}'
-│  ├─ Member
-│  │  ├─ FIRST  { String }
-│  │  ├─ FOLLOW { '}', ',' }
-│  │  └─ Seq
-│  │     ├─ As "Key"
-│  │     │  └─ Token String
-│  │     ├─ Token ':'
-│  │     └─ As "Value"
-│  │        └─ Rule Value
-│  └─ Array
-│     ├─ FIRST  { '[' }
-│     ├─ FOLLOW { '}', ']', ',', end of input }
-│     └─ Seq
-│        ├─ Token '['
-│        ├─ As "Items"
-│        │  └─ SeparatedBy
-│        │     ├─ element
-│        │     │  └─ Rule Value
-│        │     └─ separator
-│        │        └─ Token ','
-│        └─ Token ']'
-└─ Node kinds
-   ├─ 0 Error
-   ├─ 1 Document
-   ├─ 2 Object
-   ├─ 3 Member
-   └─ 4 Array
+grammar JsonParser namespace Demo.Json ;
+// The grammar IR as the generator sees it. Lines starting with // are analysis, not grammar.
+
+tokens JsonToken lexer JsonLexer {
+    literal    LBrace     '{' ;                                                            //  0
+    literal    RBrace     '}' ;                                                            //  1
+    literal    LBracket   '[' ;                                                            //  2
+    literal    RBracket   ']' ;                                                            //  3
+    literal    Colon      ':' ;                                                            //  4
+    literal    Comma      ',' ;                                                            //  5
+    literal    True       'true' ;                                                         //  6
+    literal    False      'false' ;                                                        //  7
+    literal    Null       'null' ;                                                         //  8
+    pattern    String     /"(?:[^"\\\u0000-\u001F]|\\["\\\/bfnrt]|\\u[0-9a-fA-F]{4})*"/ ;  //  9  first ["]
+    pattern    Number     /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/ ;         // 10  first [\-0-9]
+    trivia     Whitespace /[ \t\r\n]+/ ;                                                   // 11  first [\t\n\r ]
+    end        EndOfInput ;                                                                // 12
+    error      Error ;                                                                     // 13
+    brackets '{' '}', '[' ']' ;
+}
+
+Document = Value:Value EOF ;
+  // first { '{' '[' 'true' 'false' 'null' String Number }  follow { }
+
+Value = hidden(Object | Array | String | Number | 'true' | 'false' | 'null') label "value" ;
+  // first { '{' '[' 'true' 'false' 'null' String Number }  follow { '}' ']' ',' EOF }
+
+Object = '{' Members:separated(Member, ',') '}' ;
+  // first { '{' }  follow { '}' ']' ',' EOF }
+
+Member = Key:String ':' Value:Value ;
+  // first { String }  follow { '}' ',' }
+
+Array = '[' Items:separated(Value, ',') ']' ;
+  // first { '[' }  follow { '}' ']' ',' EOF }
+
+// node kinds: 0 Error, 1 Document, 2 Object, 3 Member, 4 Array

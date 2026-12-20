@@ -116,7 +116,7 @@ public sealed class GrammarAnalysis
     /// <summary>
     /// Node kind names; kind <c>i + 1</c> is <c>NodeKinds[i]</c> and kind 0 is the error node.
     /// Order: rules in declaration order, each followed by the inline nodes of its body; a Pratt
-    /// rule contributes its inline nodes, then PrefixExpr, PostfixExpr, BinaryExpr, PrimaryExpr
+    /// rule contributes its inline nodes, then _Rule_Prefix, _Rule_Postfix, _Rule_Binary, _Rule_Primary
     /// as far as it uses them. Duplicate names share one kind.
     /// </summary>
     public IReadOnlyList<string> NodeKinds => _nodeKinds;
@@ -432,13 +432,13 @@ public sealed class GrammarAnalysis
                     postfix |= op.Kind == PrattOperatorKind.Postfix;
                     infix |= op.Kind is PrattOperatorKind.InfixLeft or PrattOperatorKind.InfixRight;
                 }
-                if (prefix) AddKind(PrattNodeKinds.Prefix);
-                if (postfix) AddKind(PrattNodeKinds.Postfix);
-                if (infix) AddKind(PrattNodeKinds.Binary);
+                if (prefix) AddKind(PrattNodeKinds.Prefix(r.Name));
+                if (postfix) AddKind(PrattNodeKinds.Postfix(r.Name));
+                if (infix) AddKind(PrattNodeKinds.Binary(r.Name));
                 bool primary = false;
                 foreach (Expr alt in PrattAlternatives(p))
                     primary |= Unlabel(alt) is not InlineNode;
-                if (primary) AddKind(PrattNodeKinds.Primary);
+                if (primary) AddKind(PrattNodeKinds.Primary(r.Name));
             }
         }
     }

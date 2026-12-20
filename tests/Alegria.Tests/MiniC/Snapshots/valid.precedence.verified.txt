@@ -13,105 +13,105 @@ Program [0..148)
 │     │  ├─ Let [23..26) "let"  trivia: Whitespace "␊␠␠␠␠"
 │     │  ├─ Ident [27..28) "a"  trivia: Whitespace "␠"
 │     │  ├─ Assign [29..30) "="  trivia: Whitespace "␠"
-│     │  ├─ BinaryExpr [30..52)
-│     │  │  ├─ BinaryExpr [30..40)
-│     │  │  │  ├─ PrimaryExpr [30..32)
+│     │  ├─ _Expr_Binary [30..52)
+│     │  │  ├─ _Expr_Binary [30..40)
+│     │  │  │  ├─ _Expr_Primary [30..32)
 │     │  │  │  │  └─ Number [31..32) "1"  trivia: Whitespace "␠"
 │     │  │  │  ├─ Plus [33..34) "+"  trivia: Whitespace "␠"
-│     │  │  │  └─ BinaryExpr [34..40)
-│     │  │  │     ├─ PrimaryExpr [34..36)
+│     │  │  │  └─ _Expr_Binary [34..40)
+│     │  │  │     ├─ _Expr_Primary [34..36)
 │     │  │  │     │  └─ Number [35..36) "2"  trivia: Whitespace "␠"
 │     │  │  │     ├─ Star [37..38) "*"  trivia: Whitespace "␠"
-│     │  │  │     └─ PrimaryExpr [38..40)
+│     │  │  │     └─ _Expr_Primary [38..40)
 │     │  │  │        └─ Number [39..40) "3"  trivia: Whitespace "␠"
 │     │  │  ├─ Minus [41..42) "-"  trivia: Whitespace "␠"
-│     │  │  └─ BinaryExpr [42..52)
-│     │  │     ├─ BinaryExpr [42..48)
-│     │  │     │  ├─ PrimaryExpr [42..44)
+│     │  │  └─ _Expr_Binary [42..52)
+│     │  │     ├─ _Expr_Binary [42..48)
+│     │  │     │  ├─ _Expr_Primary [42..44)
 │     │  │     │  │  └─ Number [43..44) "4"  trivia: Whitespace "␠"
 │     │  │     │  ├─ Slash [45..46) "/"  trivia: Whitespace "␠"
-│     │  │     │  └─ PrimaryExpr [46..48)
+│     │  │     │  └─ _Expr_Primary [46..48)
 │     │  │     │     └─ Number [47..48) "2"  trivia: Whitespace "␠"
 │     │  │     ├─ Percent [49..50) "%"  trivia: Whitespace "␠"
-│     │  │     └─ PrimaryExpr [50..52)
+│     │  │     └─ _Expr_Primary [50..52)
 │     │  │        └─ Number [51..52) "3"  trivia: Whitespace "␠"
 │     │  └─ Semi [52..53) ";"
 │     ├─ VarDecl [53..80)
 │     │  ├─ Let [58..61) "let"  trivia: Whitespace "␊␠␠␠␠"
 │     │  ├─ Ident [62..63) "b"  trivia: Whitespace "␠"
 │     │  ├─ Assign [64..65) "="  trivia: Whitespace "␠"
-│     │  ├─ BinaryExpr [65..79)
-│     │  │  ├─ PrefixExpr [65..68)
+│     │  ├─ _Expr_Binary [65..79)
+│     │  │  ├─ _Expr_Prefix [65..68)
 │     │  │  │  ├─ Minus [66..67) "-"  trivia: Whitespace "␠"
-│     │  │  │  └─ PrimaryExpr [67..68)
+│     │  │  │  └─ _Expr_Primary [67..68)
 │     │  │  │     └─ Access [67..68)
 │     │  │  │        └─ Ident [67..68) "a"
 │     │  │  ├─ Star [69..70) "*"  trivia: Whitespace "␠"
-│     │  │  └─ PrefixExpr [70..79)
+│     │  │  └─ _Expr_Prefix [70..79)
 │     │  │     ├─ Minus [71..72) "-"  trivia: Whitespace "␠"
 │     │  │     └─ ParenExpr [72..79)
 │     │  │        ├─ LParen [72..73) "("
-│     │  │        ├─ BinaryExpr [73..78)
-│     │  │        │  ├─ PrimaryExpr [73..74)
+│     │  │        ├─ _Expr_Binary [73..78)
+│     │  │        │  ├─ _Expr_Primary [73..74)
 │     │  │        │  │  └─ Access [73..74)
 │     │  │        │  │     └─ Ident [73..74) "a"
 │     │  │        │  ├─ Plus [75..76) "+"  trivia: Whitespace "␠"
-│     │  │        │  └─ PrimaryExpr [76..78)
+│     │  │        │  └─ _Expr_Primary [76..78)
 │     │  │        │     └─ Number [77..78) "1"  trivia: Whitespace "␠"
 │     │  │        └─ RParen [78..79) ")"
 │     │  └─ Semi [79..80) ";"
 │     ├─ ExprStmt [80..95)
-│     │  ├─ BinaryExpr [80..94)
-│     │  │  ├─ PrimaryExpr [80..86)
+│     │  ├─ _Expr_Binary [80..94)
+│     │  │  ├─ _Expr_Primary [80..86)
 │     │  │  │  └─ Access [80..86)
 │     │  │  │     └─ Ident [85..86) "a"  trivia: Whitespace "␊␠␠␠␠"
 │     │  │  ├─ Assign [87..88) "="  trivia: Whitespace "␠"
-│     │  │  └─ BinaryExpr [88..94)
-│     │  │     ├─ PrimaryExpr [88..90)
+│     │  │  └─ _Expr_Binary [88..94)
+│     │  │     ├─ _Expr_Primary [88..90)
 │     │  │     │  └─ Access [88..90)
 │     │  │     │     └─ Ident [89..90) "b"  trivia: Whitespace "␠"
 │     │  │     ├─ Assign [91..92) "="  trivia: Whitespace "␠"
-│     │  │     └─ PrimaryExpr [92..94)
+│     │  │     └─ _Expr_Primary [92..94)
 │     │  │        └─ Number [93..94) "3"  trivia: Whitespace "␠"
 │     │  └─ Semi [94..95) ";"
 │     ├─ ReturnStmt [95..145)
 │     │  ├─ Return [100..106) "return"  trivia: Whitespace "␊␠␠␠␠"
-│     │  ├─ BinaryExpr [106..144)
-│     │  │  ├─ BinaryExpr [106..113)
-│     │  │  │  ├─ PrimaryExpr [106..108)
+│     │  ├─ _Expr_Binary [106..144)
+│     │  │  ├─ _Expr_Binary [106..113)
+│     │  │  │  ├─ _Expr_Primary [106..108)
 │     │  │  │  │  └─ Access [106..108)
 │     │  │  │  │     └─ Ident [107..108) "a"  trivia: Whitespace "␠"
 │     │  │  │  ├─ Le [109..111) "<="  trivia: Whitespace "␠"
-│     │  │  │  └─ PrimaryExpr [111..113)
+│     │  │  │  └─ _Expr_Primary [111..113)
 │     │  │  │     └─ Access [111..113)
 │     │  │  │        └─ Ident [112..113) "b"  trivia: Whitespace "␠"
 │     │  │  ├─ OrOr [114..116) "||"  trivia: Whitespace "␠"
-│     │  │  └─ BinaryExpr [116..144)
-│     │  │     ├─ BinaryExpr [116..123)
-│     │  │     │  ├─ PrimaryExpr [116..118)
+│     │  │  └─ _Expr_Binary [116..144)
+│     │  │     ├─ _Expr_Binary [116..123)
+│     │  │     │  ├─ _Expr_Primary [116..118)
 │     │  │     │  │  └─ Access [116..118)
 │     │  │     │  │     └─ Ident [117..118) "a"  trivia: Whitespace "␠"
 │     │  │     │  ├─ Ge [119..121) ">="  trivia: Whitespace "␠"
-│     │  │     │  └─ PrimaryExpr [121..123)
+│     │  │     │  └─ _Expr_Primary [121..123)
 │     │  │     │     └─ Access [121..123)
 │     │  │     │        └─ Ident [122..123) "b"  trivia: Whitespace "␠"
 │     │  │     ├─ AndAnd [124..126) "&&"  trivia: Whitespace "␠"
-│     │  │     └─ BinaryExpr [126..144)
-│     │  │        ├─ PrefixExpr [126..136)
+│     │  │     └─ _Expr_Binary [126..144)
+│     │  │        ├─ _Expr_Prefix [126..136)
 │     │  │        │  ├─ Bang [127..128) "!"  trivia: Whitespace "␠"
 │     │  │        │  └─ ParenExpr [128..136)
 │     │  │        │     ├─ LParen [128..129) "("
-│     │  │        │     ├─ BinaryExpr [129..135)
-│     │  │        │     │  ├─ PrimaryExpr [129..130)
+│     │  │        │     ├─ _Expr_Binary [129..135)
+│     │  │        │     │  ├─ _Expr_Primary [129..130)
 │     │  │        │     │  │  └─ Access [129..130)
 │     │  │        │     │  │     └─ Ident [129..130) "a"
 │     │  │        │     │  ├─ NotEq [131..133) "!="  trivia: Whitespace "␠"
-│     │  │        │     │  └─ PrimaryExpr [133..135)
+│     │  │        │     │  └─ _Expr_Primary [133..135)
 │     │  │        │     │     └─ Access [133..135)
 │     │  │        │     │        └─ Ident [134..135) "b"  trivia: Whitespace "␠"
 │     │  │        │     └─ RParen [135..136) ")"
 │     │  │        ├─ EqEq [137..139) "=="  trivia: Whitespace "␠"
-│     │  │        └─ PrimaryExpr [139..144)
+│     │  │        └─ _Expr_Primary [139..144)
 │     │  │           └─ True [140..144) "true"  trivia: Whitespace "␠"
 │     │  └─ Semi [144..145) ";"
 │     └─ RBrace [146..147) "}"  trivia: Whitespace "␊"

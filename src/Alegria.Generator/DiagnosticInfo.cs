@@ -52,6 +52,7 @@ internal static class Descriptors
         ["AL0307"] = "Label used with different types",
         ["AL0308"] = "Direct left recursion that cannot be rewritten",
         ["AL0309"] = "Label cannot be a typed-wrapper property",
+        ["AL0310"] = "Name starting with '_' is reserved",
     };
 
     private static readonly Dictionary<(string, GrammarSeverity), DiagnosticDescriptor> Cache = new();

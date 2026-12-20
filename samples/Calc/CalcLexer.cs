@@ -29,7 +29,7 @@ public enum CalcToken : ushort
 public partial class CalcLexer
 {
     [Token(CalcToken.Number)]     [GeneratedRegex(@"\G\d+(?:\.\d+)?")] private static partial Regex Number();
-    [Token(CalcToken.Ident)]      [GeneratedRegex(@"\G[A-Za-z_]\w*")] private static partial Regex Ident();
+    [Token(CalcToken.Ident)]      [GeneratedRegex(@"\G[a-z_A-Z]\w*")] private static partial Regex Ident();
     [Token(CalcToken.Whitespace)] [GeneratedRegex(@"\G\s+")]          private static partial Regex Ws();
     [Token(CalcToken.Comment)]    [GeneratedRegex(@"\G//[^\n]*")]     private static partial Regex LineComment();
 }

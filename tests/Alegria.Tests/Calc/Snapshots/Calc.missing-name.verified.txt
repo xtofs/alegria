@@ -3,14 +3,14 @@ Program [0..18)
 │  ├─ Let [0..3) "let"
 │  ├─ Ident [3..3) missing
 │  ├─ Assign [4..5) "="  trivia: Whitespace "␠"
-│  ├─ PrimaryExpr [5..7)
+│  ├─ _Expr_Primary [5..7)
 │  │  └─ Number [6..7) "3"  trivia: Whitespace "␠"
 │  └─ Semi [7..8) ";"
 ├─ LetStmt [8..17)
 │  ├─ Let [9..12) "let"  trivia: Whitespace "␊"
 │  ├─ Ident [13..14) "z"  trivia: Whitespace "␠"
 │  ├─ Assign [14..14) missing
-│  ├─ PrimaryExpr [14..16)
+│  ├─ _Expr_Primary [14..16)
 │  │  └─ Number [15..16) "4"  trivia: Whitespace "␠"
 │  └─ Semi [16..17) ";"
 └─ EndOfInput [18..18) ""  trivia: Whitespace "␊"

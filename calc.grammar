@@ -1,0 +1,45 @@
+grammar CalcParser namespace Demo.Calc ;
+// The grammar IR as the generator sees it. Lines starting with // are analysis, not grammar.
+
+tokens CalcToken lexer CalcLexer {
+    literal    Plus       '+' ;                      //  0  first: [+]
+    literal    Minus      '-' ;                      //  1  first: [\-]
+    literal    Star       '*' ;                      //  2  first: [*]
+    literal    Slash      '/' ;                      //  3  first: [/]
+    literal    LParen     '(' ;                      //  4  first: [(]
+    literal    RParen     ')' ;                      //  5  first: [)]
+    literal    Assign     '=' ;                      //  6  first: [=]
+    literal    Semi       ';' ;                      //  7  first: [;]
+    keyword    Let        'let' ;                    //  8
+    keyword    Print      'print' ;                  //  9
+    pattern    Number     /\d+(?:\.\d+)?/ ;          // 10  first: \d
+    pattern    Ident      /[a-z_A-Z]\w*/ keywords ;  // 11  first: [A-Z_a-z]
+    trivia     Whitespace /\s+/ ;                    // 12  first: \s
+    trivia     Comment    /\/\/[^\n]*/ ;             // 13  first: [/]
+    end        EndOfInput ;                          // 14
+    error      Error ;                               // 15
+    brackets '(' ')' ;
+}
+
+Program = Statement* EOF ;
+  // first { 'let' 'print' EOF }  follow { }
+
+Statement = hidden(LetStmt | PrintStmt) label "statement" sync ';' ;
+  // first { 'let' 'print' }  follow { 'let' 'print' EOF }
+
+LetStmt = 'let' Name:Ident '=' Value:Expr ';' ;
+  // first { 'let' }  follow { 'let' 'print' EOF }
+
+PrintStmt = 'print' Value:Expr ';' ;
+  // first { 'print' }  follow { 'let' 'print' EOF }
+
+Expr = pratt {
+    primary Number | Ident | node ParenExpr('(' Expr ')') ;
+    prefix 30  '-' ;
+    left 20    '*' '/' ;
+    left 10    '+' '-' ;
+} label "expression" ;
+  // first { '-' '(' Number Ident }  follow { ')' ';' }
+
+// node kinds: 0 Error, 1 Program, 2 LetStmt, 3 PrintStmt, 4 ParenExpr, 5 _Expr_Prefix
+//   6 _Expr_Binary, 7 _Expr_Primary

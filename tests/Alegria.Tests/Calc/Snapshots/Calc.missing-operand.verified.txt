@@ -1,8 +1,8 @@
 Program [0..25)
 ├─ PrintStmt [0..11)
 │  ├─ Print [0..5) "print"
-│  ├─ BinaryExpr [5..9)
-│  │  ├─ PrimaryExpr [5..7)
+│  ├─ _Expr_Binary [5..9)
+│  │  ├─ _Expr_Primary [5..7)
 │  │  │  └─ Number [6..7) "1"  trivia: Whitespace "␠"
 │  │  └─ Plus [8..9) "+"  trivia: Whitespace "␠"
 │  └─ Semi [10..11) ";"  trivia: Whitespace "␠"
@@ -12,7 +12,7 @@ Program [0..25)
 │  ├─ Assign [18..19) "="  trivia: Whitespace "␠"
 │  ├─ Error [19..21)
 │  │  └─ Star [20..21) "*"  trivia: Whitespace "␠"
-│  ├─ PrimaryExpr [21..23)
+│  ├─ _Expr_Primary [21..23)
 │  │  └─ Number [22..23) "2"  trivia: Whitespace "␠"
 │  └─ Semi [23..24) ";"
 └─ EndOfInput [25..25) ""  trivia: Whitespace "␊"

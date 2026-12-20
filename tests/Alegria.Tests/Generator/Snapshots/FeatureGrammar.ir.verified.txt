@@ -1,0 +1,71 @@
+grammar FeatureParser namespace Feature ;
+// The grammar IR as the generator sees it. Lines starting with // are analysis, not grammar.
+
+tokens Tok lexer FeatureLexer {
+    literal    LParen '(' ;                //  0
+    literal    RParen ')' ;                //  1
+    literal    LBr    '[' ;                //  2
+    literal    RBr    ']' ;                //  3
+    literal    Comma  ',' ;                //  4
+    literal    Semi   ';' ;                //  5
+    literal    Dot    '.' ;                //  6
+    literal    Bang   '!' ;                //  7
+    literal    Caret  '^' ;                //  8
+    literal    Plus   '+' ;                //  9
+    literal    Minus  '-' ;                // 10
+    literal    Eq     '=' ;                // 11
+    keyword    Var    'var' ;              // 12
+    pattern    Ident  /[a-z]+/ keywords ;  // 13  first [a-z]
+    pattern    Num    /[0-9]+/ ;           // 14  first [0-9]
+    trivia     Ws     /\s+/ ;              // 15  first \s
+    end        Eof ;                       // 16
+    error      Error ;                     // 17
+    brackets '(' ')' ;
+}
+
+Program = Stmt* EOF ;
+  // first { '(' '[' '-' 'var' Ident Num EOF }  follow { }
+
+Stmt = hidden(
+    | VarDecl
+    | lookahead(contextual('get')) Getter
+    | try(Assign)
+    | ExprStmt
+) label "statement" sync ';' ;
+  // first { '(' '[' '-' 'var' Ident Num }  follow { '(' '[' '-' 'var' Ident Num EOF }
+
+VarDecl = 'var' not(';') Name:Ident ('=' Value:Expr)? ';' ;
+  // first { 'var' }  follow { '(' '[' '-' 'var' Ident Num EOF }
+
+Getter = contextual('get') Ident+ ';' ;
+  // first { Ident }  follow { '(' '[' '-' 'var' Ident Num EOF }
+
+Assign = Ident '=' Expr ';' ;
+  // first { Ident }  follow { '(' '[' '-' 'var' Ident Num EOF }
+
+ExprStmt = Expr ';' ;
+  // first { '(' '[' '-' Ident Num }  follow { '(' '[' '-' 'var' Ident Num EOF }
+
+Expr = pratt {
+    primary
+        | Num
+        | Access
+        | node ListExpr('[' separated(Expr, ',', trailing) ']')
+        | node ParenExpr('(' Expr ')')
+        ;
+    prefix 40   '-' ;
+    postfix 50  '!' ;
+    right 30    '^' ;
+    left 10     '+' '-' ;
+} label "expression" ;
+  // first { '(' '[' '-' Ident Num }  follow { ')' ']' ',' ';' }
+
+Access = Access '.' Member:Ident | Access '(' Args ')' | Ident ;
+  // first { Ident }  follow { '(' ')' ']' ',' ';' '.' '!' '^' '+' '-' }  left recursive
+
+Args = separated(Expr, ',')? ;
+  // first { '(' '[' '-' Ident Num }  follow { ')' }  nullable
+
+// node kinds: 0 Error, 1 Program, 2 VarDecl, 3 Getter, 4 Assign, 5 ExprStmt, 6 ListExpr
+//   7 ParenExpr, 8 _Expr_Prefix, 9 _Expr_Postfix, 10 _Expr_Binary, 11 _Expr_Primary, 12 Access
+//   13 Args

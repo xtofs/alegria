@@ -108,7 +108,7 @@ internal sealed class SyntaxEmitter
     {
         foreach (RuleModel r in Grammar.Rules)
             if (r.Body is Pratt p)
-                _prattKinds[r.Name] = PrattKinds(p);
+                _prattKinds[r.Name] = PrattKinds(r.Name, p);
 
         foreach (RuleModel r in Grammar.Rules)
         {
@@ -141,16 +141,16 @@ internal sealed class SyntaxEmitter
         list.Add(shape);
     }
 
-    private List<string> PrattKinds(Pratt p)
+    private List<string> PrattKinds(string rule, Pratt p)
     {
         var kinds = new List<string>();
         foreach (Expr alt in GrammarAnalysis.PrattAlternatives(p))
             if (GrammarAnalysis.Unlabel(alt) is InlineNode n && !kinds.Contains(n.Kind))
                 kinds.Add(n.Kind);
-        if (p.Operators.Any(o => o.Kind == PrattOperatorKind.Prefix)) kinds.Add(PrattNodeKinds.Prefix);
-        if (p.Operators.Any(o => o.Kind == PrattOperatorKind.Postfix)) kinds.Add(PrattNodeKinds.Postfix);
-        if (p.Operators.Any(o => o.Kind is PrattOperatorKind.InfixLeft or PrattOperatorKind.InfixRight)) kinds.Add(PrattNodeKinds.Binary);
-        if (GrammarAnalysis.PrattAlternatives(p).Any(a => GrammarAnalysis.Unlabel(a) is not InlineNode)) kinds.Add(PrattNodeKinds.Primary);
+        if (p.Operators.Any(o => o.Kind == PrattOperatorKind.Prefix)) kinds.Add(PrattNodeKinds.Prefix(rule));
+        if (p.Operators.Any(o => o.Kind == PrattOperatorKind.Postfix)) kinds.Add(PrattNodeKinds.Postfix(rule));
+        if (p.Operators.Any(o => o.Kind is PrattOperatorKind.InfixLeft or PrattOperatorKind.InfixRight)) kinds.Add(PrattNodeKinds.Binary(rule));
+        if (GrammarAnalysis.PrattAlternatives(p).Any(a => GrammarAnalysis.Unlabel(a) is not InlineNode)) kinds.Add(PrattNodeKinds.Primary(rule));
         return kinds;
     }
 
@@ -168,21 +168,21 @@ internal sealed class SyntaxEmitter
             return e;
         }
 
-        if (operand.Contains(PrattNodeKinds.Prefix))
-            AddShape(PrattNodeKinds.Prefix, new ShSeq(new List<Sh>
+        if (operand.Contains(PrattNodeKinds.Prefix(rule.Name)))
+            AddShape(PrattNodeKinds.Prefix(rule.Name), new ShSeq(new List<Sh>
             {
                 new ShLabel("Operator", Operators(k => k == PrattOperatorKind.Prefix), null),
                 new ShLabel("Operand", Operand(), rule.Name),
             }));
-        if (operand.Contains(PrattNodeKinds.Binary))
-            AddShape(PrattNodeKinds.Binary, new ShSeq(new List<Sh>
+        if (operand.Contains(PrattNodeKinds.Binary(rule.Name)))
+            AddShape(PrattNodeKinds.Binary(rule.Name), new ShSeq(new List<Sh>
             {
                 new ShLabel("Left", Operand(), rule.Name),
                 new ShLabel("Operator", Operators(k => k is PrattOperatorKind.InfixLeft or PrattOperatorKind.InfixRight), null),
                 new ShLabel("Right", Operand(), rule.Name),
             }));
-        if (operand.Contains(PrattNodeKinds.Postfix))
-            AddShape(PrattNodeKinds.Postfix, new ShSeq(new List<Sh>
+        if (operand.Contains(PrattNodeKinds.Postfix(rule.Name)))
+            AddShape(PrattNodeKinds.Postfix(rule.Name), new ShSeq(new List<Sh>
             {
                 new ShLabel("Operand", Operand(), rule.Name),
                 new ShLabel("Operator", Operators(k => k == PrattOperatorKind.Postfix), null),
@@ -194,7 +194,7 @@ internal sealed class SyntaxEmitter
             Sh choice = Choice(primaries.Select(Build).ToList());
             // Without labels of its own, a primary gets one: Value, the whole primary.
             bool labelled = primaries.Any(a => Walk(a).Any(e => e is Labeled));
-            AddShape(PrattNodeKinds.Primary, labelled ? choice : new ShLabel("Value", choice, null));
+            AddShape(PrattNodeKinds.Primary(rule.Name), labelled ? choice : new ShLabel("Value", choice, null));
         }
     }
 

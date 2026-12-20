@@ -89,24 +89,92 @@ public readonly record struct CharSet(ulong Low, ulong High, NonAsciiClasses Non
     private static NonAsciiClasses Normalize(NonAsciiClasses c) =>
         (c & NonAsciiClasses.Any) != 0 ? NonAsciiClasses.Any : c;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// The set in .NET regex notation, such as <c>\d</c>, <c>[A-Z_a-z]</c> or <c>[^\n\r"]</c>.
+    /// Non-ASCII classes print as the class escape they came from (<c>\d</c>, <c>\s</c>, <c>\w</c>);
+    /// a set with every non-ASCII character prints as a negated class, and every character as
+    /// <c>[\s\S]</c>.
+    /// </summary>
     public override string ToString()
     {
-        if (IsAny) return "any";
-        var sb = new StringBuilder("[");
+        if (IsAny)
+        {
+            return @"[\s\S]";
+        }
+        if ((NonAscii & NonAsciiClasses.Any) != 0)
+        {
+            // Everything outside ASCII is in: list the ASCII characters that are not.
+            CharSet self = this;
+            return "[^" + Members(c => !self.Contains(c)) + "]";
+        }
+
+        var escapes = new StringBuilder();
+        CharSet rest = this;
+        if ((NonAscii & NonAsciiClasses.Word) != 0)
+        {
+            escapes.Append(@"\w");
+            rest = rest.Without(Word);
+        }
+        if ((NonAscii & NonAsciiClasses.Digit) != 0 && (NonAscii & NonAsciiClasses.Word) == 0)
+        {
+            escapes.Append(@"\d");
+            rest = rest.Without(Digits);
+        }
+        if ((NonAscii & NonAsciiClasses.Whitespace) != 0)
+        {
+            escapes.Append(@"\s");
+            rest = rest.Without(Whitespace);
+        }
+        string members = Members(c => rest.Contains(c) && c < 128);
+        if (members.Length == 0 && escapes.Length == 2)
+        {
+            return escapes.ToString(); // a lone \d, \s or \w
+        }
+        return "[" + escapes + members + "]";
+    }
+
+    private CharSet Without(CharSet other) => new(Low & ~other.Low, High & ~other.High, NonAsciiClasses.None);
+
+    // ASCII characters for which include holds, as the body of a character class; runs of three
+    // or more become ranges.
+    private static string Members(Func<char, bool> include)
+    {
+        var sb = new StringBuilder();
         for (int c = 0; c < 128; c++)
         {
-            if (!Contains((char)c)) continue;
+            if (!include((char)c))
+            {
+                continue;
+            }
             int end = c;
-            while (end + 1 < 128 && Contains((char)(end + 1))) end++;
+            while (end + 1 < 128 && include((char)(end + 1)))
+            {
+                end++;
+            }
             sb.Append(Show(c));
-            if (end > c) sb.Append('-').Append(Show(end));
+            if (end - c >= 2)
+            {
+                sb.Append('-').Append(Show(end));
+            }
+            else if (end > c)
+            {
+                sb.Append(Show(end));
+            }
             c = end;
         }
-        if (NonAscii != NonAsciiClasses.None) sb.Append(" +").Append(NonAscii);
-        return sb.Append(']').ToString();
+        return sb.ToString();
 
-        static string Show(int c) => c > 32 && c < 127 ? ((char)c).ToString() : $"\\x{c:X2}";
+        static string Show(int c) => c switch
+        {
+            '\t' => @"\t",
+            '\n' => @"\n",
+            '\v' => @"\v",
+            '\f' => @"\f",
+            '\r' => @"\r",
+            '\\' or ']' or '[' or '^' or '-' => "\\" + (char)c,
+            _ when c >= 32 && c < 127 => ((char)c).ToString(),
+            _ => $"\\x{c:X2}",
+        };
     }
 }
 

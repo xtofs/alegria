@@ -37,15 +37,15 @@ Program [0..208)
 │     │  ├─ Let [127..130) "let"  trivia: Whitespace "␊␠␠␠␠"
 │     │  ├─ Ident [131..133) "dx"  trivia: Whitespace "␠"
 │     │  ├─ Assign [134..135) "="  trivia: Whitespace "␠"
-│     │  ├─ BinaryExpr [135..145)
-│     │  │  ├─ PrimaryExpr [135..139)
+│     │  ├─ _Expr_Binary [135..145)
+│     │  │  ├─ _Expr_Primary [135..139)
 │     │  │  │  └─ Access [135..139)
 │     │  │  │     ├─ Access [135..137)
 │     │  │  │     │  └─ Ident [136..137) "a"  trivia: Whitespace "␠"
 │     │  │  │     ├─ Dot [137..138) "."
 │     │  │  │     └─ Ident [138..139) "x"
 │     │  │  ├─ Minus [140..141) "-"  trivia: Whitespace "␠"
-│     │  │  └─ PrimaryExpr [141..145)
+│     │  │  └─ _Expr_Primary [141..145)
 │     │  │     └─ Access [141..145)
 │     │  │        ├─ Access [141..143)
 │     │  │        │  └─ Ident [142..143) "b"  trivia: Whitespace "␠"
@@ -58,15 +58,15 @@ Program [0..208)
 │     │  ├─ Colon [157..158) ":"
 │     │  ├─ IntType [159..162) "int"  trivia: Whitespace "␠"
 │     │  ├─ Assign [163..164) "="  trivia: Whitespace "␠"
-│     │  ├─ BinaryExpr [164..174)
-│     │  │  ├─ PrimaryExpr [164..168)
+│     │  ├─ _Expr_Binary [164..174)
+│     │  │  ├─ _Expr_Primary [164..168)
 │     │  │  │  └─ Access [164..168)
 │     │  │  │     ├─ Access [164..166)
 │     │  │  │     │  └─ Ident [165..166) "a"  trivia: Whitespace "␠"
 │     │  │  │     ├─ Dot [166..167) "."
 │     │  │  │     └─ Ident [167..168) "y"
 │     │  │  ├─ Minus [169..170) "-"  trivia: Whitespace "␠"
-│     │  │  └─ PrimaryExpr [170..174)
+│     │  │  └─ _Expr_Primary [170..174)
 │     │  │     └─ Access [170..174)
 │     │  │        ├─ Access [170..172)
 │     │  │        │  └─ Ident [171..172) "b"  trivia: Whitespace "␠"
@@ -75,22 +75,22 @@ Program [0..208)
 │     │  └─ Semi [174..175) ";"
 │     ├─ ReturnStmt [175..205)
 │     │  ├─ Return [180..186) "return"  trivia: Whitespace "␊␠␠␠␠"
-│     │  ├─ BinaryExpr [186..204)
-│     │  │  ├─ BinaryExpr [186..194)
-│     │  │  │  ├─ PrimaryExpr [186..189)
+│     │  ├─ _Expr_Binary [186..204)
+│     │  │  ├─ _Expr_Binary [186..194)
+│     │  │  │  ├─ _Expr_Primary [186..189)
 │     │  │  │  │  └─ Access [186..189)
 │     │  │  │  │     └─ Ident [187..189) "dx"  trivia: Whitespace "␠"
 │     │  │  │  ├─ Star [190..191) "*"  trivia: Whitespace "␠"
-│     │  │  │  └─ PrimaryExpr [191..194)
+│     │  │  │  └─ _Expr_Primary [191..194)
 │     │  │  │     └─ Access [191..194)
 │     │  │  │        └─ Ident [192..194) "dx"  trivia: Whitespace "␠"
 │     │  │  ├─ Plus [195..196) "+"  trivia: Whitespace "␠"
-│     │  │  └─ BinaryExpr [196..204)
-│     │  │     ├─ PrimaryExpr [196..199)
+│     │  │  └─ _Expr_Binary [196..204)
+│     │  │     ├─ _Expr_Primary [196..199)
 │     │  │     │  └─ Access [196..199)
 │     │  │     │     └─ Ident [197..199) "dy"  trivia: Whitespace "␠"
 │     │  │     ├─ Star [200..201) "*"  trivia: Whitespace "␠"
-│     │  │     └─ PrimaryExpr [201..204)
+│     │  │     └─ _Expr_Primary [201..204)
 │     │  │        └─ Access [201..204)
 │     │  │           └─ Ident [202..204) "dy"  trivia: Whitespace "␠"
 │     │  └─ Semi [204..205) ";"

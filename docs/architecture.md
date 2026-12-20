@@ -351,8 +351,8 @@ partial class CalcParser
         var lhs = Start();
         switch (Current)
         {
-            case K.Minus: Bump(); ParseExpr(30, recovery); Complete(lhs, SyntaxKind.PrefixExpr); break;
-            case K.Number or K.Ident: Bump(); Complete(lhs, SyntaxKind.PrimaryExpr); break;
+            case K.Minus: Bump(); ParseExpr(30, recovery); Complete(lhs, SyntaxKind._Expr_Prefix); break;
+            case K.Number or K.Ident: Bump(); Complete(lhs, SyntaxKind._Expr_Primary); break;
             case K.LParen: /* ParenExpr */ break;
             default: ReportExpected("expression"); RecoverExpr(lhs, recovery); return;
         }
@@ -368,7 +368,7 @@ partial class CalcParser
             var bin = Precede(lhs);
             Bump();
             ParseExpr(rightPower, recovery);
-            lhs = Complete(bin, SyntaxKind.BinaryExpr);
+            lhs = Complete(bin, SyntaxKind._Expr_Binary);
         }
     }
 }
@@ -407,7 +407,7 @@ The framework produces exactly one tree shape: the lossless green/red tree built
 
 **Tree builder**: walks the event buffer once, resolving forward parents from `Precede`, attaching trivia to tokens, and producing green nodes. It is shared by generated parsers and the interpreter.
 
-**Typed wrappers (generated, M8)**: one `sealed partial class XSyntax` per node kind (`LetStmtSyntax`, `BinaryExprSyntax`, ...), a thin view over a red `SyntaxNode`, emitted into `<Parser>.Syntax.g.cs` in the parser's namespace. Properties come from `.As("Name")` labels:
+**Typed wrappers (generated, M8)**: one `sealed partial class XSyntax` per node kind (`LetStmtSyntax`, `_Expr_BinarySyntax`, ...), a thin view over a red `SyntaxNode`, emitted into `<Parser>.Syntax.g.cs` in the parser's namespace. Properties come from `.As("Name")` labels:
 
 | Labelled element | Property type |
 | --- | --- |
@@ -419,7 +419,8 @@ The framework produces exactly one tree shape: the lossless green/red tree built
 | A labelled `SeparatedBy` | `SeparatedSyntaxList<T>` (elements, plus `Separators`) |
 
 - **Groups are interfaces**, not abstract classes: one `IXSyntax` per hidden rule and per Pratt rule, implemented by every node kind the rule can produce. A kind can be in several groups (MiniC's `VarDecl` is both a declaration and a statement), which single inheritance cannot express.
-- **Pratt nodes** have fixed properties: `PrefixExpr` has `Operator` and `Operand`, `BinaryExpr` has `Left`, `Operator` and `Right`, `PostfixExpr` has `Operand` and `Operator`. `PrimaryExpr` gets the labels of the primary alternatives, or, when they have none, one property `Value` for the whole primary.
+- **Pratt node kinds** are named after their rule: `_Rule_Prefix`, `_Rule_Postfix`, `_Rule_Binary` and `_Rule_Primary` (Calc: `_Expr_Binary`, wrapper `_Expr_BinarySyntax`, visitor method `Visit_Expr_Binary`). Grammar names may not start with `_` (AL0310), so these never clash with a rule or `Node(...)` name, and two Pratt rules never share a kind.
+- **Pratt nodes** have fixed properties: `_Expr_Prefix` has `Operator` and `Operand`, `_Expr_Binary` has `Left`, `Operator` and `Right`, `_Expr_Postfix` has `Operand` and `Operator`. `_Expr_Primary` gets the labels of the primary alternatives, or, when they have none, one property `Value` for the whole primary.
 - **Hidden rules are inlined**: their labels become properties of the node that calls them.
 - **How a property finds its child**: labels are not stored in the tree. Each wrapper holds its node's shape (the rule body as child kinds, with the labels; runtime `SyntaxShape`), and matches the node's children against it on first use, like a small LL(1) parser over kinds with backtracking in choices. Error nodes are skipped, missing tokens are ordinary children, an absent element is just not found. So wrappers never throw, and every child of a tree without errors is accounted for (tested on all samples).
 - `SyntaxNode.As<T>()` returns the wrapper or null, cached on the node, so the same node always gives the same wrapper. `XParser.Wrap(node)` returns the wrapper of any kind. `switch` patterns on wrappers and group interfaces work.
@@ -444,32 +445,50 @@ The interpreter runs a grammar without code generation. It exists for unit tests
 
 ## 13. External DSL front-end (`Alegria.External`)
 
-The external syntax is a thin textual spelling of the internal DSL (D1). It adds no semantics: every construct maps 1:1 to a row of the table in section 6.
+The external syntax is a thin textual spelling of the internal DSL (D1). It adds no semantics: every construct maps 1:1 to a row of the table in section 6. The grammar IR printer (`GrammarPrinter`, what `--ir` and the generated `DumpGrammar` print) writes exactly this syntax, so every sample grammar has a reviewed `.grammar` spelling in the snapshots `Ir.Calc`, `Ir.Json` and `FeatureGrammar.ir`.
 
 ```
-grammar Calc namespace Demo.Calc;
+grammar CalcParser namespace Demo.Calc ;
 
-tokens CalcToken {
-  literal  PLUS "+" ; literal MINUS "-" ; literal STAR "*" ; literal SLASH "/" ;
-  literal  LPAREN "(" ; literal RPAREN ")" ; literal ASSIGN "=" ; literal SEMI ";" ;
-  keyword  LET "let" ; keyword PRINT "print" ;
-  pattern  NUMBER /\d+(\.\d+)?/ ;
-  pattern  IDENT  /[A-Za-z_]\w*/  keywords ;
-  trivia   WS     /\s+/ ;
-  trivia   COMMENT /\/\/[^\n]*/ ;
+tokens CalcToken lexer CalcLexer {
+    literal    Plus       '+' ;
+    literal    Minus      '-' ;
+    literal    Star       '*' ;
+    literal    Slash      '/' ;
+    literal    LParen     '(' ;
+    literal    RParen     ')' ;
+    literal    Assign     '=' ;
+    literal    Semi       ';' ;
+    keyword    Let        'let' ;
+    keyword    Print      'print' ;
+    pattern    Number     /\d+(?:\.\d+)?/ ;
+    pattern    Ident      /[A-Za-z_]\w*/ keywords ;
+    trivia     Whitespace /\s+/ ;
+    trivia     Comment    /\/\/[^\n]*/ ;
+    end        EndOfInput ;
+    error      Error ;
+    brackets '(' ')' ;
 }
 
 Program   = Statement* EOF ;
-Statement = hidden ( LetStmt | PrintStmt )  label "statement"  sync SEMI ;
-LetStmt   = LET Name:IDENT ASSIGN Value:Expr SEMI ;
-PrintStmt = PRINT Value:Expr SEMI ;
-Expr      = pratt {
-              primary  NUMBER | IDENT | node ParenExpr ( LPAREN Expr RPAREN ) ;
-              prefix   MINUS 30 ;
-              left     20 STAR SLASH ;
-              left     10 PLUS MINUS ;
-            } ;
+Statement = hidden(LetStmt | PrintStmt) label "statement" sync ';' ;
+LetStmt   = 'let' Name:Ident '=' Value:Expr ';' ;
+PrintStmt = 'print' Value:Expr ';' ;
+Expr = pratt {
+    primary Number | Ident | node ParenExpr('(' Expr ')') ;
+    prefix 30  '-' ;
+    left 20    '*' '/' ;
+    left 10    '+' '-' ;
+} label "expression" ;
 ```
+
+**Lexical rules.** Keywords of the grammar language are lowercase; names (tokens, rules, labels, node kinds) are as declared in C# and may not start with `_` (AL0310 for rules and node kinds; `_` inside a name is fine), so eject round-trips to the same enum and class names. `//` starts a comment to the end of the line. Quoted token text uses single quotes, other strings (labels) double quotes; both escape with `\`. Patterns are written between slashes, with `/` escaped as `\/`; the leading `\G` of section 17 rule 3 is implied and added by eject.
+
+**Tokens.** `tokens Enum lexer Lexer { ... }` declares the members in enum order (values count from 0): `literal Name 'text'`, `keyword Name 'text'`, `contextual Name 'text'`, `pattern Name /regex/`, `trivia Name /regex/`, `external Name`, `end Name`, `error Name`. Suffixes: `keywords` (the token keywords are reclassified from), `mode M`, `push M` (`push default` for the default mode), `pop`. `brackets '(' ')', '[' ']' ;` lists the bracket pairs.
+
+**Rules.** `Name = body modifiers ;` where the modifiers are `label "text"` and `sync token...`; `hidden(body)` marks a hidden rule. In a body, a literal or keyword token is written as its quoted text (or by name when two tokens share the text, as in different lexer modes), any other token or rule by name, and end of input as `EOF`. From loosest to tightest: `a | b` (choice; a leading `|` is allowed so alternatives can go one per line), `a b` (sequence), `Label:a` (label, `Token(X, "Label")` and `.As("Label")`), `a*`, `a+`, `a?`, then atoms: a name, `( ... )`, `separated(element, separator)` and `separated(element, separator, trailing)`, `node Kind(body)`, `try(body)`, `lookahead(body)`, `not(body)`, `contextual('text')`, `external(first tokens)`. Direct left recursion is written as such (`Access = Access '.' Member:Ident | Name:Ident ;`). A Pratt rule is `Name = pratt { primary body ; prefix P tokens ; postfix P tokens ; left P tokens ; right P tokens ; } modifiers ;` with binding powers P.
+
+**Analysis in the printed IR** (FIRST, FOLLOW, nullable, token values, first-character sets, node kinds) is written only in `//` comments, never as grammar text. A later version may let authors write `first { ... }` / `follow { ... }` as assertions checked by the analysis; the comment form is printed so that it could be promoted to that syntax unchanged.
 
 - **Input**: `*.grammar` files registered as `AdditionalFiles`. The generator emits the token enum, lexer class and parser class as partial classes in the declared namespace, so users can add hand-written rules in their own partial file.
 - **Regex patterns**: the generator cannot emit `[GeneratedRegex]` (no generator chaining), so external grammars use `static readonly Regex` fields built with `RegexOptions.Compiled`. For fully source-generated regexes, `dotnet alegria eject Calc.grammar` writes the equivalent internal-DSL C# files, after which the `.grammar` file is removed from the build.
@@ -509,6 +528,7 @@ Ids are stable and documented. Ranges: AL01xx lexer declarations, AL02xx DSL syn
 | AL0307 | Error | Same label with incompatible types in one rule |
 | AL0308 | Error | Left recursion that cannot be rewritten (added in M3) |
 | AL0309 | Error | Label that cannot be a typed-wrapper property: not a C# identifier, or a wrapper member such as `Kind` (added in M8) |
+| AL0310 | Error | Rule or `Node(...)` name starting with `_`, which is kept for the generated Pratt node kinds such as `_Expr_Binary` (added in M9) |
 | AL04xx | Error | External DSL syntax errors (one id per distinct error) |
 | AL1001 | Error | Unrecognised characters (one per run) |
 | AL1002 | Error | Expected X, found Y |

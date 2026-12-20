@@ -11,9 +11,9 @@ public enum CalcSyntaxKind : ushort
     LetStmt,
     PrintStmt,
     ParenExpr,
-    PrefixExpr,
-    BinaryExpr,
-    PrimaryExpr,
+    _Expr_Prefix,
+    _Expr_Binary,
+    _Expr_Primary,
 }
 
 /// <summary>Rule ids passed to the <c>OnEnter</c>/<c>OnExit</c> tracing hooks.</summary>

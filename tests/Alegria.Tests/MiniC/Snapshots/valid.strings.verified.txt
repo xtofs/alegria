@@ -5,7 +5,7 @@ Program [0..215)
 │  ├─ Colon [12..13) ":"
 │  ├─ StringType [14..20) "string"  trivia: Whitespace "␠"
 │  ├─ Assign [21..22) "="  trivia: Whitespace "␠"
-│  ├─ PrimaryExpr [22..27)
+│  ├─ _Expr_Primary [22..27)
 │  │  └─ StringLit [22..27)
 │  │     ├─ Quote [23..24) """  trivia: Whitespace "␠"
 │  │     ├─ StrText [24..26) "hi"
@@ -32,28 +32,28 @@ Program [0..215)
 │     ├─ LBrace [76..77) "{"  trivia: Whitespace "␠"
 │     ├─ ReturnStmt [77..129)
 │     │  ├─ Return [82..88) "return"  trivia: Whitespace "␊␠␠␠␠"
-│     │  ├─ PrimaryExpr [88..128)
+│     │  ├─ _Expr_Primary [88..128)
 │     │  │  └─ StringLit [88..128)
 │     │  │     ├─ Quote [89..90) """  trivia: Whitespace "␠"
 │     │  │     ├─ Interpolation [90..97)
 │     │  │     │  ├─ InterpStart [90..92) "${"
-│     │  │     │  ├─ PrimaryExpr [92..96)
+│     │  │     │  ├─ _Expr_Primary [92..96)
 │     │  │     │  │  └─ Access [92..96)
 │     │  │     │  │     └─ Ident [92..96) "name"
 │     │  │     │  └─ RBrace [96..97) "}"
 │     │  │     ├─ StrText [97..101) "␠is␠"
 │     │  │     ├─ Interpolation [101..115)
 │     │  │     │  ├─ InterpStart [101..103) "${"
-│     │  │     │  ├─ BinaryExpr [103..114)
-│     │  │     │  │  ├─ BinaryExpr [103..110)
-│     │  │     │  │  │  ├─ PrimaryExpr [103..106)
+│     │  │     │  ├─ _Expr_Binary [103..114)
+│     │  │     │  │  ├─ _Expr_Binary [103..110)
+│     │  │     │  │  │  ├─ _Expr_Primary [103..106)
 │     │  │     │  │  │  │  └─ Access [103..106)
 │     │  │     │  │  │  │     └─ Ident [103..106) "age"
 │     │  │     │  │  │  ├─ Plus [107..108) "+"  trivia: Whitespace "␠"
-│     │  │     │  │  │  └─ PrimaryExpr [108..110)
+│     │  │     │  │  │  └─ _Expr_Primary [108..110)
 │     │  │     │  │  │     └─ Number [109..110) "1"  trivia: Whitespace "␠"
 │     │  │     │  │  ├─ Minus [111..112) "-"  trivia: Whitespace "␠"
-│     │  │     │  │  └─ PrimaryExpr [112..114)
+│     │  │     │  │  └─ _Expr_Primary [112..114)
 │     │  │     │  │     └─ Number [113..114) "1"  trivia: Whitespace "␠"
 │     │  │     │  └─ RBrace [114..115) "}"
 │     │  │     ├─ StrText [115..125) "␠years␠old"
@@ -73,23 +73,23 @@ Program [0..215)
 │     ├─ LBrace [155..156) "{"  trivia: Whitespace "␠"
 │     ├─ ReturnStmt [156..212)
 │     │  ├─ Return [161..167) "return"  trivia: Whitespace "␊␠␠␠␠"
-│     │  ├─ PrimaryExpr [167..211)
+│     │  ├─ _Expr_Primary [167..211)
 │     │  │  └─ StringLit [167..211)
 │     │  │     ├─ Quote [168..169) """  trivia: Whitespace "␠"
 │     │  │     ├─ StrText [169..175) "outer␠"
 │     │  │     ├─ Interpolation [175..196)
 │     │  │     │  ├─ InterpStart [175..177) "${"
-│     │  │     │  ├─ PrimaryExpr [177..194)
+│     │  │     │  ├─ _Expr_Primary [177..194)
 │     │  │     │  │  └─ StringLit [177..194)
 │     │  │     │  │     ├─ Quote [178..179) """  trivia: Whitespace "␠"
 │     │  │     │  │     ├─ StrText [179..185) "inner␠"
 │     │  │     │  │     ├─ Interpolation [185..193)
 │     │  │     │  │     │  ├─ InterpStart [185..187) "${"
-│     │  │     │  │     │  ├─ BinaryExpr [187..192)
-│     │  │     │  │     │  │  ├─ PrimaryExpr [187..188)
+│     │  │     │  │     │  ├─ _Expr_Binary [187..192)
+│     │  │     │  │     │  │  ├─ _Expr_Primary [187..188)
 │     │  │     │  │     │  │  │  └─ Number [187..188) "1"
 │     │  │     │  │     │  │  ├─ Plus [189..190) "+"  trivia: Whitespace "␠"
-│     │  │     │  │     │  │  └─ PrimaryExpr [190..192)
+│     │  │     │  │     │  │  └─ _Expr_Primary [190..192)
 │     │  │     │  │     │  │     └─ Number [191..192) "2"  trivia: Whitespace "␠"
 │     │  │     │  │     │  └─ RBrace [192..193) "}"
 │     │  │     │  │     └─ QuoteEnd [193..194) """

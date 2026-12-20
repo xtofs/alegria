@@ -575,7 +575,7 @@ internal sealed class ParserEmitter
             w.Indent();
             w.Line("Bump();");
             w.Line($"Parse{rule.Name}({group.Key.ToString(CultureInfo.InvariantCulture)}, recovery);");
-            w.Line($"lhs = Complete(start, {KindExpr(PrattNodeKinds.Prefix)});");
+            w.Line($"lhs = Complete(start, {KindExpr(PrattNodeKinds.Prefix(rule.Name))});");
             w.Line("break;");
             w.Dedent();
         }
@@ -596,7 +596,7 @@ internal sealed class ParserEmitter
             else
             {
                 EmitExpr(inner, "recovery");
-                w.Line($"lhs = Complete(start, {KindExpr(PrattNodeKinds.Primary)});");
+                w.Line($"lhs = Complete(start, {KindExpr(PrattNodeKinds.Primary(rule.Name))});");
             }
             w.Close();
         }
@@ -638,21 +638,21 @@ internal sealed class ParserEmitter
             w.Line("Bump();");
             if (operators.Any(o => o.Postfix) && operators.Any(o => !o.Postfix))
             {
-                w.Line($"if (op.Postfix) lhs = Complete(parent, {KindExpr(PrattNodeKinds.Postfix)});");
+                w.Line($"if (op.Postfix) lhs = Complete(parent, {KindExpr(PrattNodeKinds.Postfix(rule.Name))});");
                 w.Line("else");
                 w.Open();
                 w.Line($"Parse{rule.Name}(op.Right, recovery);");
-                w.Line($"lhs = Complete(parent, {KindExpr(PrattNodeKinds.Binary)});");
+                w.Line($"lhs = Complete(parent, {KindExpr(PrattNodeKinds.Binary(rule.Name))});");
                 w.Close();
             }
             else if (operators.Any(o => o.Postfix))
             {
-                w.Line($"lhs = Complete(parent, {KindExpr(PrattNodeKinds.Postfix)});");
+                w.Line($"lhs = Complete(parent, {KindExpr(PrattNodeKinds.Postfix(rule.Name))});");
             }
             else
             {
                 w.Line($"Parse{rule.Name}(op.Right, recovery);");
-                w.Line($"lhs = Complete(parent, {KindExpr(PrattNodeKinds.Binary)});");
+                w.Line($"lhs = Complete(parent, {KindExpr(PrattNodeKinds.Binary(rule.Name))});");
             }
             w.Close();
         }

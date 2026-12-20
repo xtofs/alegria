@@ -301,6 +301,33 @@ public class DiagnosticTests
     public void AL0309_not_reported_for_ordinary_labels() =>
         Assert.Empty(Analyze(Rule("S", Seq(As(T("a"), "Name_2"), As(T("b"), "Value"), Eof))).Diagnostics);
 
+    // ---- AL0310
+
+    [Fact]
+    public void AL0310_names_starting_with_an_underscore_are_reserved()
+    {
+        Assert.Contains("Rule name '_X'", Single(Analyze(Rule("S", Seq(R("_X"), Eof)), Rule("_X", T("a"))), "AL0310").Message);
+        Assert.Contains("Node kind '_Paren'", Single(Analyze(Rule("S", Seq(Node("_Paren", T("a")), Eof))), "AL0310").Message);
+    }
+
+    [Fact]
+    public void AL0310_not_reported_for_an_underscore_inside_a_name() =>
+        Assert.Empty(Analyze(Rule("S", Seq(R("X_Y"), Eof)), Rule("X_Y", T("a"))).Diagnostics);
+
+    [Fact]
+    public void Two_Pratt_rules_get_their_own_node_kinds()
+    {
+        GrammarAnalysis a = Analyze(
+            Rule("S", Seq(R("E"), R("T"), Eof)),
+            Rule("E", Pratt(T("Id"), Op(K.InfixLeft, 1, "d"))),
+            Rule("T", Pratt(T("a"), Op(K.InfixLeft, 1, "b"))),
+            Rule("BinaryExpr", T("c")));
+        Assert.DoesNotContain(a.Diagnostics, d => d.Severity == GrammarSeverity.Error);
+        Assert.Contains("_E_Binary", a.NodeKinds);
+        Assert.Contains("_T_Binary", a.NodeKinds);
+        Assert.Contains("_E_Primary", a.NodeKinds);
+    }
+
     // ---- ordering
 
     [Fact]

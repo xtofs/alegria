@@ -61,4 +61,7 @@ public static class GrammarDiagnosticIds
 
     /// <summary>A label that cannot be a property of the typed wrapper (added in M8).</summary>
     public const string LabelName = "AL0309";
+
+    /// <summary>A rule or node name starting with '_', which is kept for generated Pratt node kinds.</summary>
+    public const string ReservedName = "AL0310";
 }

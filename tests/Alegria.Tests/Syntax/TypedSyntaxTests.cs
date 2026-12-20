@@ -66,10 +66,10 @@ public class TypedSyntaxTests
         ProgramSyntax program = tree.Root.As<ProgramSyntax>()!;
         LetStmtSyntax let = program.Syntax.ChildNodes().First().As<LetStmtSyntax>()!;
         Assert.Equal("x", let.Name.Text);
-        BinaryExprSyntax sum = Assert.IsType<BinaryExprSyntax>(let.Value);
+        _Expr_BinarySyntax sum = Assert.IsType<_Expr_BinarySyntax>(let.Value);
         Assert.Equal("+", sum.Operator.Text);
-        Assert.Equal("1", Assert.IsType<PrimaryExprSyntax>(sum.Left).Value.Text);
-        Assert.Equal("2", Assert.IsType<PrimaryExprSyntax>(sum.Right).Value.Text);
+        Assert.Equal("1", Assert.IsType<_Expr_PrimarySyntax>(sum.Left).Value.Text);
+        Assert.Equal("2", Assert.IsType<_Expr_PrimarySyntax>(sum.Right).Value.Text);
         Assert.IsAssignableFrom<IStatementSyntax>(let);
         Assert.IsAssignableFrom<IExprSyntax>(sum);
     }
@@ -87,7 +87,7 @@ public class TypedSyntaxTests
         string kind = CalcParser.Wrap(print) switch
         {
             LetStmtSyntax => "let",
-            PrintStmtSyntax p when p.Value is PrimaryExprSyntax => "print of a primary",
+            PrintStmtSyntax p when p.Value is _Expr_PrimarySyntax => "print of a primary",
             _ => "other",
         };
         Assert.Equal("print of a primary", kind);

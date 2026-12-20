@@ -25,7 +25,7 @@ internal sealed class CompiledGrammar
         foreach (RuleModel r in analysis.Grammar.Rules)
         {
             ushort kind = r.ProducesNoNode ? (ushort)0 : analysis.NodeKind(r.Name);
-            CompiledPratt? pratt = r.Body is Pratt p ? new CompiledPratt(p, this) : null;
+            CompiledPratt? pratt = r.Body is Pratt p ? new CompiledPratt(r.Name, p, this) : null;
             Rules[r.Name] = new CompiledRule(r, kind, ToTokenSet(analysis.CallRecovery(r.Name)), pratt);
             if (r.Label != null)
                 _bodyLabels[r.Body] = r.Label;
@@ -107,7 +107,7 @@ internal sealed record CompiledRule(RuleModel Model, ushort Kind, TokenSet CallR
 
 internal sealed class CompiledPratt
 {
-    public CompiledPratt(Pratt pratt, CompiledGrammar grammar)
+    public CompiledPratt(string rule, Pratt pratt, CompiledGrammar grammar)
     {
         Alternatives = GrammarAnalysis.PrattAlternatives(pratt);
         foreach (PrattOperator op in pratt.Operators)
@@ -132,10 +132,10 @@ internal sealed class CompiledPratt
                 }
             }
         }
-        PrefixKind = KindOrZero(grammar, PrattNodeKinds.Prefix);
-        PostfixKind = KindOrZero(grammar, PrattNodeKinds.Postfix);
-        BinaryKind = KindOrZero(grammar, PrattNodeKinds.Binary);
-        PrimaryKind = KindOrZero(grammar, PrattNodeKinds.Primary);
+        PrefixKind = KindOrZero(grammar, PrattNodeKinds.Prefix(rule));
+        PostfixKind = KindOrZero(grammar, PrattNodeKinds.Postfix(rule));
+        BinaryKind = KindOrZero(grammar, PrattNodeKinds.Binary(rule));
+        PrimaryKind = KindOrZero(grammar, PrattNodeKinds.Primary(rule));
     }
 
     public EquatableArray<Expr> Alternatives { get; }

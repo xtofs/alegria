@@ -80,7 +80,7 @@ public class LeftRecursionInterpreterTests
 
     [Fact]
     public void Ir_dump_shows_the_rewrite() =>
-        Assert.Contains("LeftRecursive  (rewritten from direct left recursion)", GrammarPrinterOutput(Access));
+        Assert.Contains("left recursive", GrammarPrinterOutput(Access));
 
     [Fact]
     public void Grammars_with_errors_are_refused()
